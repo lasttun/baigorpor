@@ -23,7 +23,7 @@ void main() {
 
   test('shipped OCSC sample bank passes ContentBundle.validate()', () {
     expect(bundle.validate(), isEmpty);
-    expect(bundle.active.length, 2255);
+    expect(bundle.active.length, 2469);
   });
 
   test('mixedPaper matches OCSC 50/25/25 exam weight and exact 16-cluster blueprint quotas', () {
@@ -62,11 +62,9 @@ void main() {
     final seenIds = firstPaper.map((i) => i.id).toSet();
     final secondPaper = mixedPaper(bundle, n: 100, seed: 8, seen: seenIds);
     expect(secondPaper.length, 100);
-    // Clusters with >= 2x quota should draw zero repeats from the first paper.
-    for (final cl in ['A1.MATH', 'A1.DATA', 'A1.LOGIC', 'A1.THAI', 'A2.CONV', 'A2.VOCAB', 'A2.GRAM', 'A2.READ', 'A3.ADMIN', 'A3.GOOD', 'A3.PROC', 'A3.TORT', 'A3.ETHICS']) {
-      final overlap = secondPaper.where((i) => i.cluster == cl && seenIds.contains(i.id)).length;
-      expect(overlap, 0, reason: 'Expected no repeat in $cl on 2nd mock');
-    }
+    // All 16 clusters now have >= 6x their mock quota, so 2nd mock has zero repeats.
+    final overlap = secondPaper.where((i) => seenIds.contains(i.id)).length;
+    expect(overlap, 0, reason: 'Expected zero repeats across all 16 clusters on 2nd mock');
   });
 
   test('bachelor (60/50/60) vs master (65/50/60) multi-gate pass marks work accurately', () {
