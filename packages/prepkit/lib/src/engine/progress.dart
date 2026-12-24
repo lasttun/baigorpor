@@ -445,67 +445,162 @@ List<Item> diagnosticItems(ContentBundle content, {int n = 10, int seed = 0}) {
   return out;
 }
 
+/// Builds a stratified mock exam paper matching the OCSC blueprint across all
+/// weighted clusters (not only the 3 top-level categories). Prioritizes unseen
+/// items within each cluster, keeps multi-item `blockId` sets atomic, and
+/// spills over within the same category first if a cluster runs short.
 List<Item> mixedPaper(ContentBundle content, {int n = 100, int seed = 0, int recent = 4, Set<String> seen = const {}}) {
   final rnd = math.Random(seed);
-  final weights = <String, double>{};
-  for (final c in content.taxonomy.clusters.values) {
-    if (c.examWeight <= 0) continue;
-    final hasItems = content.active.any((i) => i.category == c.family);
-    if (hasItems) weights[c.family] = (weights[c.family] ?? 0) + c.examWeight;
+  final active = content.active.toList();
+  if (active.isEmpty || n <= 0) return [];
+
+  // Group active items by cluster and category.
+  final byCluster = <String, List<Item>>{};
+  final byCategory = <String, List<Item>>{};
+  final blockItems = <String, List<Item>>{};
+  for (final item in active) {
+    if (item.cluster != null) {
+      (byCluster[item.cluster!] ??= []).add(item);
+    }
+    (byCategory[item.category] ??= []).add(item);
+    if (item.blockId != null) {
+      (blockItems[item.blockId!] ??= []).add(item);
+    }
+  }
+  for (final b in blockItems.values) {
+    b.sort((a, b) => a.number.compareTo(b.number));
   }
 
-  final raw = <String, double>{};
-  if (weights.isNotEmpty) {
+  List<Item> prioritizeUnseen(List<Item> src) {
+    final shuffled = src.toList()..shuffle(rnd);
+    return [
+      ...shuffled.where((i) => !seen.contains(i.id)),
+      ...shuffled.where((i) => seen.contains(i.id)),
+    ];
+  }
+
+  // Allocate exact quotas using Largest Remainder Method.
+  Map<String, int> allocate(Map<String, double> weights, int total) {
     final wSum = weights.values.fold(0.0, (a, b) => a + b);
-    for (final e in weights.entries) {
-      raw[e.key] = e.value * n / wSum;
+    if (wSum <= 0 || total <= 0) return {};
+    final raw = {for (final e in weights.entries) e.key: e.value * total / wSum};
+    final take = {for (final e in raw.entries) e.key: e.value.floor()};
+    var left = total - take.values.fold(0, (a, b) => a + b);
+    final byRemainder = raw.keys.toList()
+      ..sort((a, b) => (raw[b]! - take[b]!).compareTo(raw[a]! - take[a]!));
+    for (final k in byRemainder) {
+      if (left-- <= 0) break;
+      take[k] = take[k]! + 1;
     }
-  } else {
-    final latestSittings = content.sittings.take(recent).toSet();
-    final counts = <String, int>{};
-    for (final i in content.active.where((i) => latestSittings.contains(i.sitting))) {
-      counts[i.category] = (counts[i.category] ?? 0) + 1;
-    }
-    final total = counts.values.fold(0, (a, b) => a + b);
-    if (total == 0) return [];
-    for (final e in counts.entries) {
-      raw[e.key] = e.value * n / total;
-    }
+    return take;
   }
 
-  final take = {for (final e in raw.entries) e.key: e.value.floor()};
-  var left = n - take.values.fold(0, (a, b) => a + b);
-  final byRemainder = raw.keys.toList()..sort((a, b) => (raw[b]! - take[b]!).compareTo(raw[a]! - take[a]!));
-  for (final k in byRemainder) {
-    if (left-- <= 0) break;
-    take[k] = take[k]! + 1;
-  }
+  final weightedClusters = content.taxonomy.clusters.values
+      .where((c) => c.examWeight > 0 && (byCluster[c.id]?.isNotEmpty ?? false))
+      .toList();
 
-  final out = <Item>[];
-  for (final cat in take.keys) {
-    final want = take[cat]!;
-    final shuffled = content.active.where((i) => i.category == cat).toList()..shuffle(rnd);
-    final pool = [...shuffled.where((i) => !seen.contains(i.id)), ...shuffled.where((i) => seen.contains(i.id))];
-    final picked = <Item>[];
-    final usedBlocks = <String>{};
-    for (final i in pool) {
-      if (picked.length >= want) break;
-      if (i.blockId == null) {
-        picked.add(i);
-      } else if (usedBlocks.add(i.blockId!)) {
-        final set = content.active.where((x) => x.blockId == i.blockId).toList()
-          ..sort((a, b) => a.number.compareTo(b.number));
-        if (picked.length + set.length <= want) picked.addAll(set);
+  final picked = <Item>[];
+  final pickedIds = <String>{};
+  final usedBlocks = <String>{};
+
+  int pickFromPool(List<Item> pool, int want) {
+    var added = 0;
+    for (final item in pool) {
+      if (added >= want) break;
+      if (pickedIds.contains(item.id)) continue;
+      if (item.blockId == null) {
+        picked.add(item);
+        pickedIds.add(item.id);
+        added++;
+      } else if (usedBlocks.add(item.blockId!)) {
+        final set = blockItems[item.blockId!]!;
+        if (added + set.length <= want && set.every((x) => !pickedIds.contains(x.id))) {
+          for (final x in set) {
+            picked.add(x);
+            pickedIds.add(x.id);
+          }
+          added += set.length;
+        }
       }
     }
-    out.addAll(picked);
+    return added;
   }
-  final order = content.taxonomy.categories.keys.toList();
-  int rank(String c) => order.contains(c) ? order.indexOf(c) : order.length;
-  final indexed = out.indexed.toList()
+
+  if (weightedClusters.isNotEmpty) {
+    // 1. Allocate per-cluster quotas directly from taxonomy exam weights.
+    final catWeights = <String, double>{};
+    final clustersByCat = <String, List<Cluster>>{};
+    for (final c in weightedClusters) {
+      catWeights[c.family] = (catWeights[c.family] ?? 0) + c.examWeight;
+      (clustersByCat[c.family] ??= []).add(c);
+    }
+
+    final catQuota = allocate(catWeights, n);
+    final clusterQuota = <String, int>{};
+    for (final entry in catQuota.entries) {
+      final cls = clustersByCat[entry.key]!;
+      final subWeights = {for (final c in cls) c.id: c.examWeight};
+      clusterQuota.addAll(allocate(subWeights, entry.value));
+    }
+
+    // 2. Pick each cluster's quota (prioritizing unseen items).
+    final catAdded = <String, int>{};
+    for (final c in weightedClusters) {
+      final want = clusterQuota[c.id] ?? 0;
+      if (want <= 0) continue;
+      final added = pickFromPool(prioritizeUnseen(byCluster[c.id]!), want);
+      catAdded[c.family] = (catAdded[c.family] ?? 0) + added;
+    }
+
+    // 3. Spill over within the same category first so 50/25/25 stays exact.
+    for (final entry in catQuota.entries) {
+      final shortfall = entry.value - (catAdded[entry.key] ?? 0);
+      if (shortfall > 0 && byCategory[entry.key] != null) {
+        final added = pickFromPool(prioritizeUnseen(byCategory[entry.key]!), shortfall);
+        catAdded[entry.key] = (catAdded[entry.key] ?? 0) + added;
+      }
+    }
+
+    // 4. Global fallback only if an entire category lacks items.
+    final globalShortfall = n - picked.length;
+    if (globalShortfall > 0) {
+      pickFromPool(prioritizeUnseen(active), globalShortfall);
+    }
+  } else {
+    // Fallback for custom banks without weighted taxonomy clusters.
+    final latestSittings = content.sittings.take(recent).toSet();
+    final counts = <String, double>{};
+    for (final i in active.where((i) => latestSittings.contains(i.sitting))) {
+      counts[i.category] = (counts[i.category] ?? 0) + 1;
+    }
+    if (counts.isEmpty) return [];
+    final catQuota = allocate(counts, n);
+    for (final e in catQuota.entries) {
+      if (byCategory[e.key] != null) {
+        pickFromPool(prioritizeUnseen(byCategory[e.key]!), e.value);
+      }
+    }
+  }
+
+  // Order sections cleanly like a real OCSC booklet: A1 -> A2 -> A3, then cluster order.
+  final catOrder = content.taxonomy.categories.keys.toList();
+  final clusterOrder = content.taxonomy.clusters.keys.toList();
+  int catRank(String c) {
+    final idx = catOrder.indexOf(c);
+    return idx >= 0 ? idx : catOrder.length;
+  }
+  int clusterRank(String? c) {
+    if (c == null) return clusterOrder.length;
+    final idx = clusterOrder.indexOf(c);
+    return idx >= 0 ? idx : clusterOrder.length;
+  }
+
+  final indexed = picked.indexed.toList()
     ..sort((a, b) {
-      final r = rank(a.$2.category).compareTo(rank(b.$2.category));
-      return r != 0 ? r : a.$1.compareTo(b.$1);
+      final rc = catRank(a.$2.category).compareTo(catRank(b.$2.category));
+      if (rc != 0) return rc;
+      final rCl = clusterRank(a.$2.cluster).compareTo(clusterRank(b.$2.cluster));
+      return rCl != 0 ? rCl : a.$1.compareTo(b.$1);
     });
   return [for (final (_, i) in indexed) i];
 }
