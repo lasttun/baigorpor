@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Baigorpor • ใบ ก.พ. — Interactive Logo & Mascot Arena (4 Shapes)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#13294B; --navy2:#1B3A6B; --leaf:#34C759; --gold:#FBBF24; --goldD:#B45309;
+    --blue:#0A84FF; --blush:#FF8FA3; --paper:#F7F5EE; --ink:#111827; --muted:#636366; --line:rgba(60,60,67,.14);
+    --sans:"IBM Plex Sans Thai",-apple-system,system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:#F2F2F7;color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  /* Sticky Shape Switcher Bar */
+  .switcher-bar{
+    position:sticky;top:0;z-index:100;background:rgba(15,23,42,.94);backdrop-filter:blur(16px);
+    color:#fff;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.12);
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .sw-pills{display:flex;flex-wrap:wrap;gap:6px}
+  .sw-btn{
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#E2E8F0;
+    padding:7px 13px;border-radius:999px;font-family:var(--sans);font-size:13px;font-weight:600;
+    cursor:pointer;transition:all .15s;
+  }
+  .sw-btn:hover{background:rgba(255,255,255,.16)}
+  .sw-btn.active{background:#0A84FF;border-color:#0A84FF;color:#fff;box-shadow:0 4px 14px rgba(10,132,255,.4)}
+
+  header.hero{background:var(--navy);color:#fff;padding:38px 24px 32px;text-align:center;position:relative;overflow:hidden}
+  header.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 10%,rgba(251,191,36,.22),transparent 45%)}
+  .hero-inner{position:relative;z-index:1;max-width:920px;margin:auto}
+  .hero h1{font-size:32px;margin:10px 0 4px;letter-spacing:-.02em}
+  .hero p{margin:0;opacity:.86}
+  .wrap{max-width:1140px;margin:0 auto;padding:26px 18px 64px}
+  section{margin-bottom:34px}
+  h2{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+  h2 small{font-family:var(--mono);font-size:12px;color:var(--goldD);font-weight:600;margin-right:8px}
+  .lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.04)}
+  .card.pick{cursor:pointer;border:2px solid transparent;transition:all .15s}
+  .card.pick.active{border-color:var(--blue);background:#F8FBFF}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  @media(max-width:860px){.g2,.g3,.g4,.g5,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .mono{font-family:var(--mono)}
+  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(251,191,36,.2);color:var(--goldD)}
+  .tag.ok{background:rgba(36,138,61,.12);color:#248A3D}.tag.no{background:rgba(215,0,21,.1);color:#D70015}.tag.blue{background:rgba(10,132,255,.12);color:#0A84FF}
+  .center{display:grid;place-items:center}
+  .cap{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+  .rules li{margin:4px 0;font-size:13.8px}
+  .stage-navy{background:var(--navy);border-radius:14px;padding:18px}
+  .stage-paper{background:var(--paper);border-radius:14px;padding:18px}
+  .stage-white{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+  .squircle{border-radius:22.5%;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.2);position:relative}
+  .circ{border-radius:50%;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.2);position:relative}
+  .drop{border-radius:50% 50% 18% 50%;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.2);position:relative}
+  .row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end}
+  .sw{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .sw .c{height:80px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:700;font-size:13px}
+  .sw .m{padding:10px 12px;font-size:12px;color:var(--muted)}
+  .sticker{background:#fff;border-radius:22px;padding:14px 10px 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .sticker .t{font-weight:700;margin-top:4px;font-size:15px}
+  .wordmark{font-weight:700;letter-spacing:-.02em;line-height:1}
+  .gray{filter:grayscale(1)}
+  .sil svg *{fill:#111!important;stroke:#111!important}
+  table.cmp{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+  table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left}
+  table.cmp th{background:#F8FAFC;font-weight:700}
+  code{background:#EEF2F8;padding:1px 6px;border-radius:6px;font-family:var(--mono);font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- Sticky Top Switcher -->
+<div class="switcher-bar">
+  <div style="font-weight:700;font-size:13.5px;">กดสลับเปรียบเทียบทั้ง 4 รูปทรง (อัปเดตทั้ง 12 หมวดทันที):</div>
+  <div class="sw-pills">
+    <button class="sw-btn active" id="btn-wichian" onclick="setShape('wichian')">1. แมววิเชียรมาศ + ยอดใบ ก.พ. (แนะนำ #1)</button>
+    <button class="sw-btn" id="btn-ginkgo" onclick="setShape('ginkgo')">2. ใบแปะก๊วย 3 แฉก (ความจำ &amp; 3 วิชา)</button>
+    <button class="sw-btn" id="btn-bodhi" onclick="setShape('bodhi')">3. ใบโพธิ์หัวใจ (ภูมิปัญญาไทย)</button>
+    <button class="sw-btn" id="btn-sprout" onclick="setShape('sprout')">4. ต้นกล้าใบคู่ (มีหูใบไม้ 2 ข้าง)</button>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div id="heroMascot" style="display:inline-block"></div>
+    <h1 id="heroTitle">น้องวิเชียร &amp; Baigorpor Logo System</h1>
+    <p id="heroDesc">แมวไทยมงคลวิเชียรมาศตาสีฟ้าไพลิน + ยอดใบชัยพฤกษ์สีทอง • Brand Sheet v2.0</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- 00 SHAPE ARENA -->
+<section>
+  <h2><small>00</small>เปรียบเทียบ 4 รูปทรง: ใบไม้ทรงต่าง ๆ vs แมววิเชียรมาศ</h2>
+  <p class="lead">คลิกที่การ์ดใบใดก็ได้เพื่อเปลี่ยนระบบโลโก้ ไอคอน อารมณ์ และสติกเกอร์ทั้งหน้า</p>
+  <div class="grid g4" id="arenaCards"></div>
+
+  <div class="card" style="margin-top:14px">
+    <b>ตารางวิเคราะห์ตามเกณฑ์นักดีไซน์ (ทำไม "แมววิเชียรมาศ" และ "ใบแปะก๊วย 3 แฉก" จึงโดดเด่นที่สุด)</b>
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th>เกณฑ์วัดผล</th>
+          <th>1. แมววิเชียรมาศ ("น้องวิเชียร")</th>
+          <th>2. ใบแปะก๊วย 3 แฉก ("น้องแปะก๊วย")</th>
+          <th>3. ใบโพธิ์หัวใจ ("น้องใบโพธิ์")</th>
+          <th>4. ต้นกล้าใบคู่ ("น้องต้นกล้า")</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Silhouette (เงาดำ 16px)</b></td>
+          <td><span class="tag ok">ชนะเลิศ</span> หูตั้ง 2 ข้างชัดเจน ไม่มีทางสับสนกับหยดน้ำ</td>
+          <td><span class="tag ok">ดีเยี่ยม</span> ทรงพัดหยัก 3 แฉก แปลกตา จำง่าย</td>
+          <td><span class="tag blue">ดีมาก</span> ทรงหัวใจยอดแหลม มีเอกลักษณ์ไทย</td>
+          <td><span class="tag blue">ดีมาก</span> หูใบไม้ 2 ข้างซ้าย-ขวา น่ารักเหมือนสัตว์เลี้ยง</td>
+        </tr>
+        <tr>
+          <td><b>ความหมายต่อการสอบ ก.พ.</b></td>
+          <td>แมวไทยมงคล (ยศศักดิ์/โชคลาภ) + ตาฟ้าไพลิน + ยอดใบ ก.พ. บนหัว</td>
+          <td>สมองไว ความจำแม่น (กฎหมาย) + <b>3 แฉก = 3 วิชา ก.พ.</b></td>
+          <td>ปัญญา ความร่มเย็นมั่นคง + พ้องคำว่า "ใบ ก.พ."</td>
+          <td>การเติบโตก้าวหน้า (Growth Mindset) จากเมล็ดสู่ข้าราชการ</td>
+        </tr>
+        <tr>
+          <td><b>ความผูกพัน &amp; พลังไวรัล</b></td>
+          <td><span class="tag ok">สูงสุด</span> คนไทยรักแมว แสดงอารมณ์หู/หนวด/อุ้งเท้าได้มีชีวิตชีวา</td>
+          <td>น่ารักแบบมินิมอลญี่ปุ่น ดูฉลาด</td>
+          <td>อบอุ่น สุภาพ ภูมิฐานแบบไทยร่วมสมัย</td>
+          <td>สดใส เป็นมิตร เข้าถึงง่าย</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 01 CONCEPT -->
+<section>
+  <h2><small>01</small>แนวคิด &amp; กฎนักดีไซน์ (Design Checklist)</h2>
+  <div class="card">
+    <ul class="rules">
+      <li><b>Silhouette first:</b> เมื่อถมดำล้วน (หมวด 09) ต้องเห็นรูปทรงเอกลักษณ์ทันที (หูแมววิเชียรมาศ / พัด 3 แฉกแปะก๊วย / ยอดแหลมใบโพธิ์ / หูใบคู่)</li>
+      <li><b>Signature Hook ("ยอดใบ ก.พ. สีทอง"):</b> ทุกตัวละครมีสัญลักษณ์เชื่อมกับ <b>"ใบ ก.พ."</b> และสีทองข้าราชการ ทำให้แบรนด์ไม่หลุดธีม</li>
+      <li><b>Kawaii Baby Schema:</b> ตาและแก้มวางต่ำกว่ากึ่งกลางหน้า (`y = 63–66`) หน้าผากกว้าง ตาห่างกัน ปากเล็ก เส้นปลายมนทั้งหมด</li>
+      <li><b>Character Consistency ในระบบสะสม 5 ระดับ:</b> ตัวละครคงรูปทรงและสีประจำตัวเดิม 100% เปลี่ยนเฉพาะ <b>เครื่องประดับบอกยศ</b> (แว่น → ดินสอ → บัตรข้าราชการ → มงกุฎชัยพฤกษ์)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 02 CONSTRUCTION -->
+<section>
+  <h2><small>02</small>Construction Grid (โครงสร้างเรขาคณิต)</h2>
+  <div class="grid g2">
+    <div class="card center"><div id="constructGrid"></div><div class="cap">แกนสมมาตร x=60 · เส้นระดับตา y=64 · วงกลมแกนลำตัว r=50</div></div>
+    <div class="card">
+      <b>สเปกสัดส่วนเรขาคณิต</b>
+      <ul class="rules mono" style="font-size:12.5px">
+        <li>Canvas มาตรฐาน: 120 × 124 หน่วย</li>
+        <li>ระยะห่างตาสองข้าง = 30–34 หน่วย</li>
+        <li>ความหนาเส้น (Stroke) = 3.2–3.6 หน่วย (Round Cap/Join)</li>
+        <li>ขนาดรายละเอียดเล็กสุด ≥ 1/20 ของความกว้างรวม เพื่อให้ย่อเหลือ 16px แล้วไม่เละ</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 03 LOCKUPS -->
+<section>
+  <h2><small>03</small>Logo Lockups</h2>
+  <div class="grid g2">
+    <div class="stage-white"><div id="lockH" class="row" style="align-items:center"></div><div class="cap">Horizontal • พื้นขาว</div></div>
+    <div class="stage-navy"><div id="lockHD" class="row" style="align-items:center"></div><div class="cap" style="color:#CBD5E1">Horizontal • พื้นกรมท่า</div></div>
+    <div class="stage-paper center"><div id="lockS"></div><div class="cap">Stacked • บัตร/โปสเตอร์</div></div>
+    <div class="stage-white"><div id="lockW" style="text-align:center"></div><div class="cap">Wordmark only</div></div>
+  </div>
+</section>
+
+<!-- 04 CLEAR SPACE -->
+<section>
+  <h2><small>04</small>Clear Space &amp; ขนาดต่ำสุด</h2>
+  <div class="grid g2">
+    <div class="card center">
+      <div style="position:relative;padding:32px;border:1.5px dashed #0A84FF;border-radius:14px">
+        <div id="clearSpace"></div>
+      </div>
+      <div class="cap">เว้นพื้นที่ว่างรอบโลโก้ ≥ 1/4 ของความสูงไอคอน</div>
+    </div>
+    <div class="card">
+      <b>ทดสอบขนาดเล็กสุด (16px – 48px)</b>
+      <div class="row" style="margin-top:12px" id="minSizes"></div>
+      <p style="font-size:13px;color:var(--muted);margin-top:12px">ที่ขนาด 16px (Favicon) ระบบจะซ่อนป้ายเครื่องหมายถูกมุมขวาล่างอัตโนมัติ เพื่อให้ใบหน้าและรูปทรงหลักใหญ่เต็มพื้นที่</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 PALETTE -->
+<section>
+  <h2><small>05</small>ระบบสีแบรนด์</h2>
+  <div class="grid g5" id="palette"></div>
+</section>
+
+<!-- 06 APP ICON -->
+<section>
+  <h2><small>06</small>App Icon — ทุกแพลตฟอร์ม &amp; ขนาด</h2>
+  <div class="card"><div class="row" id="iconRow"></div></div>
+</section>
+
+<!-- 07 EXPRESSIONS -->
+<section>
+  <h2><small>07</small>Expression Sheet (8 อารมณ์ตามสถานการณ์ในแอป)</h2>
+  <div class="grid g4" id="expressions"></div>
+</section>
+
+<!-- 08 EVOLUTION -->
+<section>
+  <h2><small>08</small>5 ระดับการสะสม (Mastery Evolution)</h2>
+  <div class="grid g5" id="levels"></div>
+</section>
+
+<!-- 09 TESTS -->
+<section>
+  <h2><small>09</small>การทดสอบมาตรฐานนักออกแบบ: Silhouette · Grayscale · Small Size</h2>
+  <div class="grid g3">
+    <div class="card center"><div class="sil" id="testSil"></div><div class="cap">Silhouette Test (ถมดำ 100%) — รูปทรงไม่คล้ายหยดน้ำ ✓</div></div>
+    <div class="card center"><div class="gray" id="testGray"></div><div class="cap">Grayscale Test — คอนทราสต์ใบหน้าชัดเจน ✓</div></div>
+    <div class="card"><div class="row" id="testSmall"></div><div class="cap">16 · 24 · 32 · 48 px ✓</div></div>
+  </div>
+</section>
+
+<!-- 10 DO DONT -->
+<section>
+  <h2><small>10</small>Do &amp; Don’t</h2>
+  <div class="grid g4" id="dodont"></div>
+</section>
+
+<!-- 11 STICKERS -->
+<section>
+  <h2><small>11</small>Sticker Pack (สำหรับแชร์ผลสอบ / LINE / Social)</h2>
+  <div class="grid g6" id="stickers"></div>
+</section>
+
+</div>
+
+<script>
+const C={navy:'#13294B',navy2:'#1B3A6B',leaf:'#34C759',teal:'#10B981',gold:'#FBBF24',goldD:'#B45309',blue:'#0A84FF',blush:'#FF8FA3',cream:'#FAF3E3',seal:'#3B2A20'};
+let currentShape = 'wichian'; // 'wichian' | 'ginkgo' | 'bodhi' | 'sprout'
+
+const SHAPES = {
+  wichian: {
+    name: 'น้องวิเชียร (แมววิเชียรมาศ)',
+    sub: 'แมวไทยมงคลตาสีฟ้าไพลิน + ยอดใบชัยพฤกษ์ทองบนหัว • จำง่ายใน 1 วินาที',
+    badge: 'แนะนำ #1 • ภาพจำสูงสุด',
+    bodyColor: '#FAF3E3'
+  },
+  ginkgo: {
+    name: 'น้องใบแปะก๊วย (พัด 3 แฉก)',
+    sub: 'ใบไม้ทรงพัด 3 หยัก = สมองไว ความจำแม่น & 3 วิชาบังคับผ่านของ ก.พ.',
+    badge: 'ใบไม้ทรงพัด 3 แฉก',
+    bodyColor: '#34C759'
+  },
+  bodhi: {
+    name: 'น้องใบโพธิ์ (หัวใจยอดแหลม)',
+    sub: 'ใบโพธิ์ทรงหัวใจมีหางใบเรียวแหลม = ภูมิปัญญาไทย ความร่มเย็นมั่นคงในราชการ',
+    badge: 'ใบไม้ภูมิปัญญาไทย',
+    bodyColor: '#22C55E'
+  },
+  sprout: {
+    name: 'น้องต้นกล้าใบคู่ (หูใบไม้ 2 ข้าง)',
+    sub: 'ตัวกลมมีใบอ่อนกางออกซ้าย-ขวาเหมือนหูสัตว์เลี้ยง = การเติบโตสู่ข้าราชการ',
+    badge: 'ต้นกล้ามีหูใบไม้',
+    bodyColor: '#34D399'
+  }
+};
+
+function shapeBodySVG(shape, level) {
+  const crown = level === 5
+    ? `<path d="M42 22 L47 7 L55 17 L60 4 L65 17 L73 7 L78 22 Z" fill="${C.gold}" stroke="${C.goldD}" stroke-width="2.2" stroke-linejoin="round"/>`
+    : `<path d="M60 20 C60 11 70 7 75 12 C79 17 72 22 66 19" fill="none" stroke="${C.gold}" stroke-width="5.2" stroke-linecap="round"/>
+       <path d="M60 20 C52 12 46 15 48 21 C53 23 58 21 60 20 Z" fill="${C.gold}"/>`;
+
+  if (shape === 'wichian') {
+    // Wichianmat Siamese Cat: Dark seal-point ears + cream head + seal mask + diamond mark + navy/gold collar
+    return `
+      <path d="M22 48 L15 14 C15 10 20 9 25 13 L46 30 Z" fill="${C.seal}"/>
+      <path d="M98 48 L105 14 C105 10 100 9 95 13 L74 30 Z" fill="${C.seal}"/>
+      <path d="M25 41 L20 19 L39 32 Z" fill="#FDA4AF" opacity=".75"/>
+      <path d="M95 41 L100 19 L81 32 Z" fill="#FDA4AF" opacity=".75"/>
+      <path d="M60 22 C92 22 106 46 102 78 C99 102 82 114 60 114 C38 114 21 102 18 78 C14 46 28 22 60 22 Z" fill="${C.cream}"/>
+      ${crown}
+      <path d="M60 31 L64.5 37.5 L60 44 L55.5 37.5 Z" fill="${C.seal}" opacity=".85"/>
+      <ellipse cx="60" cy="68" rx="22" ry="14.5" fill="${C.seal}" opacity=".9"/>
+      <path d="M14 66 L25 68 M13 73 L24 73 M106 66 L95 68 M107 73 L96 73" stroke="${C.seal}" stroke-width="2.3" stroke-linecap="round" opacity=".7"/>
+      <path d="M31 97 Q60 107 89 97" fill="none" stroke="${C.navy}" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="60" cy="103" r="6" fill="${C.gold}" stroke="${C.navy}" stroke-width="2"/>
+    `;
+  }
+  if (shape === 'ginkgo') {
+    // 3-Lobed Fan Ginkgo Leaf (distinctive wavy 3-crown silhouette + cute little stem feet)
+    return `
+      <path d="M56 108 L53 118 M64 108 L67 118" stroke="#15803D" stroke-width="5" stroke-linecap="round"/>
+      <path d="M60 106 C32 106 14 82 14 54 C14 34 26 20 39 24 C43 25 45 31 47 26 C50 16 55 12 60 12 C65 12 70 16 73 26 C75 31 77 25 81 24 C94 20 106 34 106 54 C106 82 88 106 60 106 Z" fill="#34C759"/>
+      <path d="M39 25 C43 32 46 35 47 27 M81 25 C77 32 74 35 73 27" fill="none" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="34" cy="48" rx="7" ry="12" transform="rotate(-20 34 48)" fill="#fff" opacity=".26"/>
+      ${level === 5 ? crown : `<circle cx="60" cy="19" r="5" fill="${C.gold}"/>`}
+    `;
+  }
+  if (shape === 'bodhi') {
+    // Heart-shaped Bodhi Leaf with iconic tall spire tip & indented heart base
+    return `
+      <path d="M60 5 C63 18 68 25 82 32 C102 42 108 64 100 86 C93 104 75 114 63 108 C60 106 60 106 57 108 C45 114 27 104 20 86 C12 64 18 42 38 32 C52 25 57 18 60 5 Z" fill="#22C55E"/>
+      <path d="M60 10 L60 40" stroke="${C.gold}" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="38" cy="52" rx="7" ry="12" transform="rotate(-24 38 52)" fill="#fff" opacity=".26"/>
+      ${level === 5 ? crown : `<circle cx="60" cy="8" r="4.5" fill="${C.gold}"/>`}
+    `;
+  }
+  // 'sprout': Chubby seed-body with TWO big symmetric leaf-ears on top left & right
+  return `
+    <!-- Twin Leaf Ears -->
+    <path d="M44 30 C22 10 10 18 16 36 C21 48 36 44 44 34 Z" fill="#16A34A"/>
+    <path d="M76 30 C98 10 110 18 104 36 C99 48 84 44 76 34 Z" fill="#16A34A"/>
+    <path d="M23 24 L37 33 M97 24 L83 33" stroke="${C.gold}" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Round Chubby Body -->
+    <path d="M60 26 C90 26 104 48 102 78 C100 102 82 114 60 114 C38 114 20 102 18 78 C16 48 30 26 60 26 Z" fill="#34D399"/>
+    <ellipse cx="38" cy="48" rx="8" ry="12" transform="rotate(-24 38 48)" fill="#fff" opacity=".28"/>
+    ${crown}
+  `;
+}
+
+function faceSVG(shape, mood) {
+  const isCat = shape === 'wichian';
+  const strokeCol = isCat ? '#FAF3E3' : C.navy;
+  const eyeFill = isCat ? '#0A84FF' : C.navy;
+
+  let eyes = '';
+  if (mood === 'joy') {
+    eyes = `<path d="M37 65 Q43 56 49 65" fill="none" stroke="${strokeCol}" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M71 65 Q77 56 83 65" fill="none" stroke="${strokeCol}" stroke-width="3.8" stroke-linecap="round"/>`;
+  } else if (mood === 'sleepy') {
+    eyes = `<path d="M37 64 L49 64" stroke="${strokeCol}" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M71 64 L83 64" stroke="${strokeCol}" stroke-width="3.8" stroke-linecap="round"/>`;
+  } else {
+    eyes = isCat
+      ? `<circle cx="43" cy="63" r="7.2" fill="${eyeFill}"/><circle cx="77" cy="63" r="7.2" fill="${eyeFill}"/>
+         <circle cx="43" cy="63" r="4" fill="#0F172A"/><circle cx="77" cy="63" r="4" fill="#0F172A"/>
+         <circle cx="45" cy="60.5" r="2.1" fill="#fff"/><circle cx="79" cy="60.5" r="2.1" fill="#fff"/>`
+      : `<circle cx="45" cy="64" r="6" fill="${C.navy}"/><circle cx="75" cy="64" r="6" fill="${C.navy}"/>
+         <circle cx="47" cy="62" r="2.1" fill="#fff"/><circle cx="77" cy="62" r="2.1" fill="#fff"/>`;
+  }
+
+  let mouth = '';
+  if (mood === 'joy') {
+    mouth = `<path d="M51 75 Q60 91 69 75 Z" fill="#FDA4AF" stroke="${strokeCol}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  } else if (mood === 'sad') {
+    mouth = `<path d="M52 82 Q60 74 68 82" fill="none" stroke="${strokeCol}" stroke-width="3.2" stroke-linecap="round"/>`;
+  } else if (isCat) {
+    mouth = `<polygon points="57,68 63,68 60,72" fill="#FDA4AF"/>
+             <path d="M52 75 Q56 80 60 74 Q64 80 68 75" fill="none" stroke="#FAF3E3" stroke-width="2.6" stroke-linecap="round"/>`;
+  } else {
+    mouth = `<path d="M52 76 Q60 85 68 76" fill="none" stroke="${C.navy}" stroke-width="3.6" stroke-linecap="round"/>`;
+  }
+
+  return `${eyes}
+    <ellipse cx="31" cy="74" rx="5.8" ry="3.6" fill="${C.blush}" opacity=".68"/>
+    <ellipse cx="89" cy="74" rx="5.8" ry="3.6" fill="${C.blush}" opacity=".68"/>
+    ${mouth}`;
+}
+
+function accSVG(a) {
+  const out=[];
+  if(a.glasses) out.push(`<circle cx="44" cy="63" r="11" fill="#fff" fill-opacity=".2" stroke="${C.gold}" stroke-width="3"/><circle cx="76" cy="63" r="11" fill="#fff" fill-opacity=".2" stroke="${C.gold}" stroke-width="3"/><path d="M55 63 L65 63" stroke="${C.gold}" stroke-width="3"/>`);
+  if(a.pencil) out.push(`<g transform="translate(89 32) rotate(28)"><rect x="0" y="0" width="8" height="28" rx="2" fill="${C.gold}" stroke="${C.navy}" stroke-width="2"/><polygon points="0,28 8,28 4,36" fill="#FDE68A" stroke="${C.navy}" stroke-width="2"/></g>`);
+  if(a.badge) out.push(`<rect x="44" y="96" width="32" height="19" rx="4" fill="#fff" stroke="${C.navy}" stroke-width="2.4"/><circle cx="52" cy="105" r="3.8" fill="${C.gold}"/><rect x="59" y="102" width="12" height="3" rx="1.5" fill="${C.navy}" opacity=".65"/>`);
+  if(a.check) out.push(`<circle cx="100" cy="100" r="15" fill="${C.blue}" stroke="#fff" stroke-width="4"/><path d="M93 100 L98 105 L108 94" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`);
+  if(a.book) out.push(`<path d="M30 96 L60 104 L90 96 L90 115 L60 123 L30 115 Z" fill="#fff" stroke="${C.navy}" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 104 L60 123" stroke="${C.navy}" stroke-width="2.3"/>`);
+  if(a.bulb) out.push(`<g transform="translate(88 4)"><path d="M10 24 C1 19 1 6 10 3 C19 6 19 19 10 24 Z" fill="${C.gold}" stroke="${C.navy}" stroke-width="2.2"/><rect x="6" y="24" width="8" height="4" rx="1.5" fill="${C.navy}"/></g>`);
+  if(a.q) out.push(`<g transform="translate(90 6)"><circle cx="10" cy="10" r="11" fill="#fff" stroke="${C.navy}" stroke-width="2.4"/><text x="10" y="15" text-anchor="middle" font-weight="700" font-size="15" fill="${C.navy}">?</text></g>`);
+  if(a.z) out.push(`<text x="92" y="28" font-weight="700" font-size="16" fill="${C.gold}">z</text><text x="102" y="16" font-weight="700" font-size="12" fill="${C.gold}">z</text>`);
+  if(a.tear) out.push(`<path d="M33 71 C30 77 30 81 33 83 C36 81 36 77 33 71 Z" fill="#7DD3FC" stroke="${C.navy}" stroke-width="1.5"/>`);
+  if(a.sparkle) out.push([[14,28],[106,38]].map(([x,y])=>`<path d="M${x} ${y-6} L${x+2} ${y-2} L${x+6} ${y} L${x+2} ${y+2} L${x} ${y+6} L${x-2} ${y+2} L${x-6} ${y} L${x-2} ${y-2} Z" fill="${C.gold}"/>`).join(''));
+  return out.join('');
+}
+
+function mascot(o={}) {
+  const {shape=currentShape, mood='happy', level=2, size=120, shadow=true, a={}} = o;
+  return `<svg width="${size}" height="${size*124/120}" viewBox="-6 -4 132 132" xmlns="http://www.w3.org/2000/svg">
+    ${shadow?`<ellipse cx="60" cy="120" rx="34" ry="4" fill="${C.navy}" opacity=".14"/>`:''}
+    ${shapeBodySVG(shape, level)}
+    ${faceSVG(shape, mood)}
+    ${accSVG(a)}
+  </svg>`;
+}
+
+function appIcon(mode='color', small=false, shape=currentShape) {
+  const bg = mode === 'mono' ? '#1C1C1E' : C.navy;
+  return `<svg viewBox="0 0 1024 1024" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1024" height="1024" fill="${bg}"/>
+    ${mode==='mono'?'':`<circle cx="512" cy="540" r="400" fill="${C.navy2}" opacity=".55"/>`}
+    <g transform="translate(112 108) scale(6.67)" ${mode==='mono'?'style="filter:grayscale(1) contrast(1.2)"':''}>
+      ${shapeBodySVG(shape, 2)}
+      ${faceSVG(shape, 'happy')}
+    </g>
+    ${small?'':`<circle cx="770" cy="770" r="118" fill="${mode==='mono'?'#9CA3AF':C.blue}" stroke="${bg}" stroke-width="26"/>
+    <path d="M716 772 L752 808 L826 730" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>`}
+  </svg>`;
+}
+
+const $=id=>document.getElementById(id);
+
+function renderAll() {
+  const info = SHAPES[currentShape];
+  $('heroMascot').innerHTML = mascot({mood:'joy',level:3,size:148,a:{pencil:true,sparkle:true}});
+  $('heroTitle').textContent = `${info.name} — Baigorpor Logo System`;
+  $('heroDesc').textContent = info.sub;
+
+  ['wichian','ginkgo','bodhi','sprout'].forEach(k => {
+    $('btn-' + k).classList.toggle('active', k === currentShape);
+  });
+
+  // 00 Arena cards
+  $('arenaCards').innerHTML = Object.entries(SHAPES).map(([k, v]) => `
+    <div class="card pick ${k===currentShape?'active':''}" onclick="setShape('${k}')">
+      <div class="center">${mascot({shape:k, mood:'happy', level:3, size:108, a:{pencil:true}})}</div>
+      <div style="text-align:center;margin-top:6px">
+        <span class="tag ${k==='wichian'?'ok':'blue'}">${v.badge}</span>
+        <div style="font-weight:700;font-size:15px;margin-top:6px">${v.name}</div>
+        <div class="cap" style="margin-top:3px">${v.sub}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // 02 Construction Grid
+  $('constructGrid').innerHTML = `<svg width="280" height="290" viewBox="-6 -4 132 132">
+    <g opacity=".88">${shapeBodySVG(currentShape, 2)}${faceSVG(currentShape, 'happy')}</g>
+    <g stroke="#0A84FF" stroke-width=".8" fill="none" stroke-dasharray="2.5 1.5">
+      <line x1="60" y1="-4" x2="60" y2="128"/><line x1="-6" y1="64" x2="126" y2="64"/>
+      <circle cx="60" cy="64" r="46"/><circle cx="44" cy="63" r="8"/><circle cx="76" cy="63" r="8"/>
+    </g>
+  </svg>`;
+
+  // 03 Lockups
+  const markBox=(px)=>`<div class="squircle" style="width:${px}px;height:${px}px;box-shadow:0 4px 12px rgba(0,0,0,.18)">${appIcon('color')}</div>`;
+  const wm=(color,th)=>`<div><div class="wordmark" style="font-size:28px;color:${color}">Baigorpor</div><div class="wordmark" style="font-size:17px;color:${th};margin-top:4px">ใบ ก.พ. <span style="font-weight:500;font-size:12px;opacity:.75">เตรียมสอบภาค ก.</span></div></div>`;
+  $('lockH').innerHTML = markBox(64)+wm(C.navy,C.goldD);
+  $('lockHD').innerHTML = markBox(64)+wm('#fff',C.gold);
+  $('lockS').innerHTML = `<div style="text-align:center"><div style="display:inline-block">${markBox(88)}</div><div class="wordmark" style="font-size:28px;color:${C.navy};margin-top:8px">Baigorpor</div><div class="wordmark" style="font-size:17px;color:${C.goldD}">ใบ ก.พ.</div></div>`;
+  $('lockW').innerHTML = `<span class="wordmark" style="font-size:34px;color:${C.navy}">Baigorpor</span><span class="wordmark" style="font-size:34px;color:${C.goldD}"> • ใบ ก.พ.</span>`;
+
+  $('clearSpace').innerHTML = `<div class="row" style="align-items:center">${markBox(68)}${wm(C.navy,C.goldD)}</div>`;
+  $('minSizes').innerHTML = [16,24,32,48].map(p=>`<div class="center"><div class="squircle" style="width:${p}px;height:${p}px;box-shadow:none">${appIcon('color',p<24)}</div><div class="cap mono">${p}px</div></div>`).join('');
+
+  // 05 Palette
+  const pal=[
+    ['Civic Navy','#13294B','พื้นหลัง/ไอคอน','#fff'],
+    ['Wichian Cream / Leaf',info.bodyColor,'สีหลักตัวมาสคอต',currentShape==='wichian'?'#13294B':'#fff'],
+    ['Chaiyaphruek Gold','#FBBF24','ยอดใบ ก.พ. / ตราทอง','#13294B'],
+    ['Sapphire Blue','#0A84FF','ดวงตาวิเชียรมาศ / ป้าย ✓','#fff'],
+    ['Seal / Blush',currentShape==='wichian'?'#3B2A20':'#FF8FA3','แต้มวิเชียรมาศ / แก้ม','#fff']
+  ];
+  $('palette').innerHTML = pal.map(([n,h,u,t])=>`<div class="sw"><div class="c" style="background:${h};color:${t}">${n}</div><div class="m"><b class="mono" style="color:#111">${h}</b><br>${u}</div></div>`).join('');
+
+  // 06 Icons
+  const iconBox=(cls,px,mode,small,key)=>`<div class="${cls}" style="width:${px}px;height:${px}px">${appIcon(mode,small)}${key?`<svg style="position:absolute;inset:0" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#F43F5E" stroke-width="1.2" stroke-dasharray="3 2"/><rect x="14" y="14" width="72" height="72" rx="10" fill="none" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="3 2"/></svg>`:''}</div>`;
+  $('iconRow').innerHTML = [
+    ['squircle',136,'color',false,'iOS 1024 (App Store)'],['squircle',84,'color',false,'iOS Home 180'],
+    ['circ',84,'color',false,'Android Circle'],['drop',84,'color',false,'Android Adaptive'],
+    ['squircle',84,'mono',false,'Monochrome'],['squircle',44,'color',false,'Notification 40'],['squircle',24,'color',true,'Favicon 16–32']
+  ].map(([c,p,m,s,l])=>`<div class="center">${iconBox(c,p,m,s,false)}<div class="cap mono">${l}</div></div>`).join('')
+  + `<div class="center">${iconBox('squircle',84,'color',false,true)}<div class="cap mono">Keyline Grid</div></div>`;
+
+  // 07 Expressions
+  const ex=[
+    ['happy','ยิ้มทักทาย','หน้าแรกวันนี้',{}],
+    ['joy','ดีใจสุด ๆ','ตอบถูก / ผ่านเกณฑ์',{sparkle:true}],
+    ['happy','กำลังคิด','ขอคำใบ้ Socratic',{q:true}],
+    ['happy','ตั้งใจอ่าน','คลังกฎหมาย ก.พ.',{book:true,glasses:true}],
+    ['sleepy','ง่วงแล้ว','Night Study Mode',{z:true}],
+    ['sad','ปลอบใจ','ตอบผิด / ล้างตา',{tear:true}],
+    ['joy','สอบผ่านครบ 3 วง!','ปลดล็อกใบ ก.พ.',{check:true,sparkle:true}],
+    ['happy','ปิ๊งสูตรลัด','ตารางจำเวลา',{bulb:true,pencil:true}],
+  ];
+  $('expressions').innerHTML = ex.map(([m,t,u,a])=>`<div class="card center" style="text-align:center">${mascot({mood:m,level:3,size:104,a})}<div style="font-weight:700;margin-top:4px">${t}</div><div class="cap" style="margin-top:0">${u}</div></div>`).join('');
+
+  // 08 Levels
+  const lv=[
+    [1,'ระดับ 1: ผู้เริ่มต้น','Diagnostic ครบ',{}],
+    [2,'ระดับ 2: นักอ่าน 1 ด่าน','ผ่าน 1/3 วงแหวน',{glasses:true}],
+    [3,'ระดับ 3: พกดินสอ 2 ด่าน','ผ่าน 2/3 วงแหวน',{glasses:true,pencil:true}],
+    [4,'ระดับ 4: ว่าที่ข้าราชการ','ผ่านครบ 3/3 วง',{glasses:true,pencil:true,badge:true}],
+    [5,'ระดับ 5: มงกุฎชัยพฤกษ์','ผ่าน Mock 100 ข้อ',{glasses:true,badge:true,sparkle:true,check:true}],
+  ];
+  $('levels').innerHTML = lv.map(([l,n,r,a])=>`<div class="card center" style="text-align:center;padding:12px 6px">${mascot({mood:l===5?'joy':'happy',level:l,size:94,a})}<div style="font-weight:700;font-size:13px;margin-top:4px">${n}</div><div class="cap" style="margin-top:0">${r}</div></div>`).join('');
+
+  // 09 Tests
+  $('testSil').innerHTML = mascot({mood:'happy',level:3,size:138,shadow:false});
+  $('testGray').innerHTML = mascot({mood:'happy',level:3,size:138});
+  $('testSmall').innerHTML = [16,24,32,48].map(p=>`<div class="center"><div style="width:${p}px;height:${p}px">${appIcon('color',p<24)}</div></div>`).join('');
+
+  // 10 Do/Dont
+  const dd=[
+    ['ok','วางบนพื้นกรมท่า/ขาว/ครีม',`<div class="stage-navy center" style="padding:10px">${mascot({size:76})}</div>`],
+    ['ok','คงสีเดิม เปลี่ยนเฉพาะอุปกรณ์บอกระดับ',`<div class="center" style="padding:10px">${mascot({size:76,a:{glasses:true,pencil:true}})}</div>`],
+    ['no','ห้ามบีบหรือยืดสัดส่วน',`<div class="center" style="padding:10px"><div style="transform:scale(1.4,.72)">${mascot({size:70})}</div></div>`],
+    ['no','ห้ามเอียงไอคอนแอป',`<div class="center" style="padding:14px"><div style="transform:rotate(18deg);width:60px;height:60px" class="squircle">${appIcon('color')}</div></div>`],
+  ];
+  $('dodont').innerHTML = dd.map(([k,t,h])=>`<div class="card">${h}<div style="margin-top:8px"><span class="tag ${k}">${k==='ok'?'DO':'DON\u2019T'}</span> <span style="font-size:12.5px">${t}</span></div></div>`).join('');
+
+  // 11 Stickers
+  const st=[
+    ['ผ่านแล้ว!','joy',{check:true,sparkle:true}],['ลุย ภาค ก.!','happy',{pencil:true}],['ง่วงแล้ว~','sleepy',{z:true}],
+    ['ข้อนี้หลอก!','happy',{q:true}],['จำแม่นเป๊ะ','happy',{book:true,glasses:true}],['ว่าที่ข้าราชการ','joy',{badge:true,sparkle:true}],
+  ];
+  $('stickers').innerHTML = st.map(([t,m,a])=>`<div class="sticker">${mascot({mood:m,level:3,size:98,a})}<div class="t">${t}</div></div>`).join('');
+}
+
+function setShape(s) { currentShape = s; renderAll(); }
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baigorpor • ใบ ก.พ. v2.0 — Final 10/10 SaaS & EdTech Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-2: #E5E5EA;
+      --chrome: rgba(249, 249, 251, 0.84);
+      --sidebar: rgba(242, 242, 247, 0.92);
+      --line: rgba(60, 60, 67, 0.12);
+      --ink: #111827;
+      --muted: #6E6E73;
+      --navy: #13294B;
+      --action: #007AFF;
+      --action-tint: rgba(0, 122, 255, 0.10);
+      --gold: #D97706;
+      --gold-tint: rgba(245, 158, 11, 0.14);
+      --pass: #248A3D;
+      --pass-tint: rgba(36, 138, 61, 0.12);
+      --flag: #C97A00;
+      --flag-tint: rgba(255, 159, 10, 0.14);
+      --miss: #D70015;
+      --miss-tint: rgba(215, 0, 21, 0.10);
+      --paper: #FBFAF6;
+      --paper-ink: #1C1C1E;
+      --font: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --shadow: 0 2px 10px rgba(0,0,0,0.04), 0 10px 28px rgba(0,0,0,0.03);
+      --quiz-fs: 16px;
+    }
+
+    html[data-theme="dark"] {
+      --ground: #000000;
+      --surface: #1C1C1E;
+      --surface-2: #2C2C2E;
+      --chrome: rgba(28, 28, 30, 0.84);
+      --sidebar: rgba(22, 22, 24, 0.94);
+      --line: rgba(235, 235, 245, 0.12);
+      --ink: #F5F5F7;
+      --muted: #98989D;
+      --action: #0A84FF;
+      --action-tint: rgba(10, 132, 255, 0.18);
+      --gold: #FFD60A;
+      --gold-tint: rgba(255, 214, 10, 0.16);
+      --pass: #30D158;
+      --pass-tint: rgba(48, 209, 88, 0.18);
+      --flag: #FF9F0A;
+      --flag-tint: rgba(255, 159, 10, 0.18);
+      --miss: #FF453A;
+      --miss-tint: rgba(255, 69, 58, 0.18);
+      --paper: #ECE9E1;
+      --paper-ink: #1C1C1E;
+      --shadow: 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: var(--font); background: #0B0F17; color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+    /* Prototype Studio Bar */
+    .studio-bar {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(13, 17, 25, 0.95); backdrop-filter: blur(14px);
+      color: #F5F5F7; border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 9px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px;
+    }
+    .seg { display: inline-flex; background: rgba(255,255,255,0.09); padding: 3px; border-radius: 9px; gap: 2px; }
+    .seg button { border: none; background: transparent; color: #A1A1AA; padding: 5px 9px; border-radius: 6px; cursor: pointer; font-family: var(--font); font-size: 11.8px; font-weight: 500; }
+    .seg button.active { background: #0A84FF; color: #FFF; font-weight: 600; }
+    .studio-link { color: #93C5FD; text-decoration: none; padding: 5px 10px; border: 1px solid rgba(147,197,253,0.3); border-radius: 8px; font-size: 12px; }
+
+    /* Stage */
+    .stage { min-height: calc(100vh - 50px); padding: 20px 12px 44px; display: flex; justify-content: center; background: radial-gradient(circle at top, #172542 0%, #090C12 72%); }
+    .app-frame {
+      width: 100%; max-width: 1120px; height: 825px; background: var(--ground); color: var(--ink);
+      border-radius: 24px; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 28px 70px rgba(0,0,0,0.55);
+      overflow: hidden; display: flex; flex-direction: column; position: relative; transition: max-width .25s ease;
+    }
+    .app-frame.mobile { max-width: 398px; height: 844px; border-radius: 44px; border: 10px solid #1C1C1E; }
+    .app-body { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+
+    /* 4-Tab Clean Sidebar */
+    .side-nav {
+      width: 224px; background: var(--sidebar); backdrop-filter: blur(22px);
+      border-right: 1px solid var(--line); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+    }
+    .app-frame.mobile .side-nav { display: none; }
+    .brand-lockup { display: flex; align-items: center; gap: 10px; padding: 2px 6px 16px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+    .brand-icon { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.15); }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 12px; border: none;
+      background: transparent; color: var(--muted); font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .nav-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .nav-btn:hover { background: var(--action-tint); color: var(--ink); }
+    .nav-btn.active { background: var(--action); color: #FFF; }
+
+    .main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    .top-bar {
+      background: var(--chrome); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line);
+      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .app-frame.mobile .top-bar { padding: 10px 16px; }
+    .mobile-brand { display: none; align-items: center; gap: 8px; }
+    .app-frame.mobile .mobile-brand { display: flex; }
+
+    .bottom-nav {
+      display: none; background: var(--chrome); backdrop-filter: blur(20px); border-top: 1px solid var(--line);
+      padding: 6px 8px 16px; justify-content: space-around; flex-shrink: 0;
+    }
+    .app-frame.mobile .bottom-nav { display: flex; }
+    .bottom-nav .nav-btn { flex-direction: column; gap: 2px; padding: 4px 10px; font-size: 11px; background: transparent !important; color: var(--muted); }
+    .bottom-nav .nav-btn.active { color: var(--action); }
+
+    .scroll-area { flex: 1; padding: 20px 24px 36px; overflow-y: auto; }
+    .app-frame.mobile .scroll-area { padding: 14px 16px 28px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fade .18s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin: 0; line-height: 1.15; }
+    .app-frame.mobile .h1 { font-size: 24px; }
+    .sec-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 20px 2px 10px; }
+
+    .card { background: var(--surface); border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .app-frame.mobile .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app-frame.mobile .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .app-frame.mobile .stack-mobile { grid-template-columns: 1fr !important; }
+
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .pill-pass { background: var(--pass-tint); color: var(--pass); }
+    .pill-flag { background: var(--flag-tint); color: var(--flag); }
+    .pill-miss { background: var(--miss-tint); color: var(--miss); }
+    .pill-action { background: var(--action-tint); color: var(--action); }
+    .pill-gold { background: var(--gold-tint); color: var(--gold); }
+    .pill-gray { background: var(--surface-2); color: var(--ink); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 46px; padding: 0 18px; border-radius: 13px; border: none;
+      font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .08s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--action); color: #FFF; }
+    .btn-tinted { background: var(--action-tint); color: var(--action); }
+    .btn-gray { background: var(--surface-2); color: var(--ink); }
+    .btn-sm { min-height: 34px; padding: 0 12px; font-size: 12.5px; border-radius: 9px; }
+
+    /* HERO CARD with Medallion Ring (Fixes box-in-box!) */
+    .hero-card {
+      background: linear-gradient(135deg, #13294B 0%, #1D3A6E 100%);
+      color: #FFF; border-radius: 22px; padding: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      box-shadow: 0 14px 32px rgba(19, 41, 75, 0.28);
+    }
+    .app-frame.mobile .hero-card { flex-direction: column; align-items: stretch; gap: 14px; padding: 18px; }
+    .hero-left { display: flex; align-items: center; gap: 16px; }
+    .hero-medallion {
+      width: 82px; height: 82px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      padding: 3px; background: linear-gradient(135deg, #FDE68A, #F59E0B);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);
+    }
+    .hero-medallion img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; border: 2px solid #13294B; }
+
+    /* 3 Rings with WCAG Icon Badge */
+    .ring-tile {
+      background: var(--surface); border-radius: 18px; padding: 14px 8px;
+      text-align: center; box-shadow: var(--shadow); cursor: pointer; position: relative;
+    }
+    .ring-box { position: relative; width: 64px; height: 64px; margin: 0 auto 8px; display: grid; place-items: center; }
+    .ring-box svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+    .ring-val { position: absolute; font-size: 13.5px; font-weight: 700; font-family: var(--mono); }
+    .ring-status-badge {
+      position: absolute; top: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #FFF;
+      border: 2px solid var(--surface);
+    }
+    .ring-name { font-weight: 700; font-size: 13px; line-height: 1.25; }
+    .ring-goal { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+    /* Segmented & Quiz */
+    .apple-seg { display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 10px; gap: 2px; flex-wrap: wrap; }
+    .apple-seg button { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7.5px; font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .apple-seg button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+    .split-layout { display: grid; grid-template-columns: 1fr 1.08fr; gap: 14px; align-items: start; }
+    .app-frame.mobile .split-layout { grid-template-columns: 1fr; }
+    .exhibit-paper { background: var(--paper); color: var(--paper-ink); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); font-size: 13.5px; border: 1px solid var(--line); }
+    .exhibit-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-family: var(--mono); font-size: 12px; }
+    .exhibit-table th, .exhibit-table td { border: 1px solid #CBD5E1; padding: 6px 8px; text-align: right; }
+    .exhibit-table th:first-child, .exhibit-table td:first-child { text-align: left; font-family: var(--font); }
+    .exhibit-table th { background: #EEF2F8; }
+
+    .progress-slim { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; flex: 1; }
+    .progress-slim > div { height: 100%; background: var(--action); border-radius: 999px; transition: width .2s; }
+
+    .choice-row { display: flex; align-items: stretch; gap: 6px; }
+    .choice-btn {
+      flex: 1; display: flex; align-items: center; gap: 11px; min-height: 50px; padding: 9px 13px;
+      background: var(--ground); border: 1.5px solid transparent; border-radius: 13px;
+      color: var(--ink); font-family: var(--font); font-size: var(--quiz-fs); text-align: left; cursor: pointer;
+    }
+    .choice-btn.selected { background: var(--action-tint); border-color: var(--action); font-weight: 600; }
+    .choice-btn.correct { background: var(--pass-tint); border-color: var(--pass); }
+    .choice-btn.wrong { background: var(--miss-tint); border-color: var(--miss); }
+    .choice-btn.struck { opacity: 0.4; text-decoration: line-through; }
+    .choice-key { width: 26px; height: 26px; border-radius: 7px; background: var(--surface); display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 12.5px; flex-shrink: 0; }
+    .choice-btn.selected .choice-key { background: var(--action); color: #FFF; }
+    .strike-btn { width: 32px; border: none; background: var(--surface-2); color: var(--muted); border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 600; }
+
+    /* Compact Confidence Calibration Strip */
+    .conf-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--ground); border-radius: 11px; padding: 4px; margin-top: 12px;
+    }
+    .conf-btn {
+      flex: 1; border: none; background: transparent; color: var(--muted); padding: 5px 6px;
+      border-radius: 8px; font-family: var(--font); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .conf-btn.active { background: var(--surface); color: var(--action); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    /* Inset Grouped Lists */
+    .inset-list { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+    .inset-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .inset-row:last-child { border-bottom: none; }
+    .inset-row:hover { background: var(--action-tint); }
+
+    /* Distinct 5-Rank Mascot Medallions */
+    .rank-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .app-frame.mobile .rank-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rank-item {
+      background: var(--ground); border-radius: 14px; padding: 10px 6px; text-align: center; font-size: 11.5px;
+      border: 1.5px solid transparent; position: relative;
+    }
+    .rank-item.unlocked { border-color: var(--gold); background: var(--gold-tint); }
+    .rank-item.locked { opacity: 0.48; filter: grayscale(0.85); }
+    .rank-avatar-wrap { position: relative; width: 52px; height: 52px; margin: 0 auto 6px; }
+    .rank-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--surface); }
+    .rank-prop {
+      position: absolute; bottom: -3px; right: -4px; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--surface); display: grid; place-items: center; font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2); border: 1.5px solid var(--gold);
+    }
+
+    /* Scratchpad & Flashcard */
+    .scratch-wrap { margin-top: 10px; background: var(--paper); border-radius: 14px; padding: 10px; display: none; border: 1px solid var(--line); }
+    .scratch-wrap.open { display: block; }
+    canvas.scratch { width: 100%; height: 130px; background-image: radial-gradient(#CBD5E1 1px, transparent 1px); background-size: 14px 14px; cursor: crosshair; touch-action: none; display: block; }
+
+    .flashcard { background: var(--surface); border-radius: 22px; padding: 24px; min-height: 230px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow); }
+    .law-hl { background: #FFE885; color: #111827; padding: 1px 5px; border-radius: 4px; font-weight: 600; }
+
+    /* Bottom Sheet / Modal */
+    .modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(6px); z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .app-frame.mobile .modal-bg { align-items: flex-end; padding: 0; }
+    .sheet { width: 100%; max-width: 500px; background: var(--surface); color: var(--ink); border-radius: 22px; padding: 20px; max-height: 88%; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+    .app-frame.mobile .sheet { border-radius: 24px 24px 0 0; padding: 14px 18px 26px; }
+    .grabber { display: none; width: 38px; height: 5px; border-radius: 999px; background: var(--surface-2); margin: 0 auto 12px; }
+    .app-frame.mobile .grabber { display: block; }
+
+    /* Q-Grid in Sheet */
+    .qgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
+    .qtile { height: 40px; border-radius: 10px; border: none; background: var(--ground); color: var(--ink); font-family: var(--mono); font-weight: 700; cursor: pointer; }
+    .qtile.cur { background: var(--action); color: #FFF; }
+    .qtile.ans { background: var(--action-tint); color: var(--action); }
+    .qtile.flg { background: var(--flag-tint); color: var(--flag); }
+
+    /* Steam-style Achievements & Toast */
+    .steam-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+    .steam-bar-bg { height:8px; background:var(--surface-2); border-radius:999px; overflow:hidden; margin-top:8px; }
+    .steam-bar-fill { height:100%; background:linear-gradient(90deg, #10B981, #F59E0B); border-radius:999px; transition:width .35s ease; }
+    .steam-cats { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+    .steam-cat { border:1px solid var(--line); background:var(--surface); color:var(--muted); padding:5px 11px; border-radius:999px; font-family:var(--font); font-size:12px; font-weight:600; cursor:pointer; }
+    .steam-cat.active { background:var(--navy); color:#FFF; border-color:var(--navy); }
+    html[data-theme="dark"] .steam-cat.active { background:var(--action); border-color:var(--action); }
+    .steam-list { display:grid; gap:10px; }
+    .steam-row {
+      display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px;
+      background:var(--surface); border:1px solid var(--line); transition:transform .15s ease, border-color .2s ease; cursor:pointer;
+    }
+    .steam-row:hover { transform:translateY(-1px); border-color:rgba(16,185,129,0.45); }
+    .steam-row.locked { opacity:0.78; background:var(--ground); }
+    .steam-badge-wrap { position:relative; width:50px; height:50px; flex-shrink:0; display:grid; place-items:center; }
+    .steam-badge-wrap svg { width:50px; height:50px; display:block; }
+    .steam-row.locked .steam-badge-wrap svg { filter:grayscale(1) opacity(0.55); }
+    .steam-lock-dot {
+      position:absolute; right:-2px; bottom:-2px; width:20px; height:20px; border-radius:999px;
+      background:#1E293B; color:#F8FAFC; border:2px solid var(--surface);
+      display:grid; place-items:center; font-size:10px;
+    }
+    .steam-meta { flex:1; min-width:0; }
+    .steam-title { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; font-size:14px; }
+    .steam-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+    .steam-prog-row { display:flex; align-items:center; gap:8px; margin-top:7px; }
+    .steam-mini-bar { flex:1; height:6px; background:var(--surface-2); border-radius:999px; overflow:hidden; }
+    .steam-mini-fill { height:100%; background:#10B981; border-radius:999px; transition:width .3s ease; }
+    .steam-row.unlocked .steam-mini-fill { background:linear-gradient(90deg, #10B981, #F59E0B); }
+    .steam-rarity {
+      flex-shrink:0; text-align:right; font-size:11px; color:var(--muted);
+      background:var(--ground); border:1px solid var(--line); padding:4px 8px; border-radius:8px; font-family:var(--mono);
+    }
+
+    /* Steam Toast Pop-up */
+    .steam-toast {
+      position:absolute; right:18px; bottom:18px; z-index:120; width:340px; max-width:calc(100% - 32px);
+      background:#1E293B; color:#F8FAFC; border-radius:16px; padding:12px 14px;
+      border:1.5px solid rgba(245,158,11,0.72);
+      box-shadow:0 16px 36px rgba(0,0,0,0.45), 0 0 22px rgba(16,185,129,0.28);
+      display:flex; align-items:center; gap:12px; cursor:pointer;
+      transform:translateY(140%); opacity:0; pointer-events:none;
+      transition:transform .34s cubic-bezier(.22,1,.36,1), opacity .25s ease;
+    }
+    .app-frame.mobile .steam-toast { right:14px; left:14px; bottom:84px; width:auto; max-width:none; }
+    .steam-toast.show { transform:translateY(0); opacity:1; pointer-events:auto; }
+    .steam-toast-label { font-size:11px; font-weight:700; color:#FBBF24; letter-spacing:.03em; text-transform:uppercase; }
+    .steam-toast-title { font-size:14px; font-weight:700; color:#FFFFFF; margin-top:1px; }
+    .steam-toast-sub { font-size:11.5px; color:#94A3B8; }
+  </style>
+</head>
+<body>
+
+  <!-- Studio Control Bar -->
+  <div class="studio-bar">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:700;">
+      <span>Baigorpor • ใบ ก.พ.</span>
+      <span class="pill pill-pass" style="background:rgba(48,209,88,.18);color:#86EFAC;">10/10 Pre-Build Spec</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+      <div class="seg" title="จำลองสถานะผู้เรียน">
+        <button class="active" id="st-active" onclick="setLearnerState('active')">กำลังซ้อม (63%)</button>
+        <button id="st-zero" onclick="setLearnerState('zero')">ผู้ใช้ใหม่ (0%)</button>
+      </div>
+      <div class="seg">
+        <button class="active" id="t-light" onclick="setTheme('light')">Day</button>
+        <button id="t-dark" onclick="setTheme('dark')">Night</button>
+      </div>
+      <div class="seg">
+        <button class="active" id="tr-ba" onclick="setTrack('ba')">ป.ตรี</button>
+        <button id="tr-ma" onclick="setTrack('ma')">ป.โท</button>
+      </div>
+      <div class="seg">
+        <button class="active" id="vp-desk" onclick="setViewport('desktop')">Web / iPad</button>
+        <button id="vp-mob" onclick="setViewport('mobile')">Mobile</button>
+      </div>
+      <button class="studio-link" style="background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.5);color:#FCD34D;cursor:pointer;font-family:var(--font);font-weight:600;" onclick="triggerSteamDemo()">🏆 ทดสอบ Steam Pop-up</button>
+      <a class="studio-link" href="brand/styles-showcase.html" target="_blank">5 สไตล์โลโก้ ↗</a>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="app-frame" id="appFrame">
+      <div class="app-body">
+        <!-- 4 Clean Tabs (Zero Duplication) -->
+        <aside class="side-nav">
+          <div class="brand-lockup">
+            <div class="brand-icon"><img src="brand/styles/style2_bold_geometric.jpg" alt="น้องวิเชียร" /></div>
+            <div>
+              <div style="font-weight:700;font-size:15.5px;line-height:1.15;">Baigorpor</div>
+              <div class="muted" style="font-size:11.5px;">ใบ ก.พ. • ภาค ก.</div>
+            </div>
+          </div>
+
+          <button class="nav-btn active" data-tab="today" onclick="go('today')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>วันนี้</span>
+          </button>
+          <button class="nav-btn" data-tab="practice" onclick="go('practice')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>คลังฝึก &amp; สอบ</span>
+          </button>
+          <button class="nav-btn" data-tab="laws" onclick="go('laws')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>กฎหมาย &amp; สูตร</span>
+          </button>
+          <button class="nav-btn" data-tab="profile" onclick="go('profile')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+            <span>ความก้าวหน้า</span>
+          </button>
+        </aside>
+
+        <div class="main-col">
+          <header class="top-bar">
+            <div class="mobile-brand">
+              <div class="brand-icon" style="width:30px;height:30px;border-radius:8px;"><img src="brand/styles/style2_bold_geometric.jpg" alt="" /></div>
+              <strong style="font-size:15px;">ใบ ก.พ.</strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="pill pill-gold mono" id="trackPill">ป.ตรี • 60/50/60</span>
+              <span class="pill pill-gray mono" id="streakPill">🔥 5 วันติด</span>
+            </div>
+            <button class="btn btn-tinted btn-sm" onclick="openSheet('sheetOnboarding')">ตั้งเป้าหมาย</button>
+          </header>
+
+          <main class="scroll-area">
+
+            <!-- TAB 1: TODAY (Strictly Today's Action Queue) -->
+            <section class="view active" id="view-today">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;">
+                <div>
+                  <h1 class="h1">วันนี้</h1>
+                  <div class="muted" id="goalSub">อีก 48 วัน สอบ e-Exam • นักวิชาการ</div>
+                </div>
+                <span class="pill pill-gold" id="todayRankPill" onclick="go('profile')" style="cursor:pointer;">ระดับ 3/5 • พกดินสอ</span>
+              </div>
+
+              <!-- 1 HERO FOCUS (Dynamic for Zero-state vs Active Learner) -->
+              <div class="hero-card" style="margin-bottom:16px;">
+                <div class="hero-left">
+                  <div class="hero-medallion"><img src="brand/styles/style2_bold_geometric.jpg" alt="น้องวิเชียร" /></div>
+                  <div>
+                    <div style="font-size:12px;opacity:0.82;font-weight:600;" id="heroEyebrow">ก้าวที่เร็วที่สุดสู่ใบ ก.พ. วันนี้</div>
+                    <div style="font-size:19px;font-weight:700;line-height:1.25;margin:2px 0;" id="heroHeadline">เก็บภาษาอังกฤษอีก +4%</div>
+                    <div style="font-size:13px;opacity:0.86;" id="heroSub">ชุดฝึกจุดอ่อน 10 ข้อ • ประมาณ 10 นาที</div>
+                  </div>
+                </div>
+                <button class="btn btn-primary" style="background:#FBBF24;color:#13294B;" id="heroCtaBtn" onclick="heroAction()">เริ่มเลย →</button>
+              </div>
+
+              <!-- 3 WCAG RINGS -->
+              <div class="grid-3" id="ringsRow"></div>
+
+              <!-- TODAY'S QUEUE (No duplication with Library Tab!) -->
+              <div class="sec-title" id="todayQueueTitle">คิวทบทวนที่ครบกำหนดวันนี้</div>
+              <div class="inset-list" id="todayQueueList"></div>
+            </section>
+
+            <!-- TAB 2: PRACTICE & EXAM LIBRARY -->
+            <section class="view" id="view-practice">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                <h1 class="h1">คลังฝึก &amp; สอบ</h1>
+                <div class="apple-seg">
+                  <button class="active" data-sub="hub" onclick="openPracticeTab('hub')">คลังวิชา &amp; Mock</button>
+                  <button data-sub="quiz" onclick="openPracticeTab('quiz')">ทำโจทย์</button>
+                  <button data-sub="srs" onclick="openPracticeTab('srs')">SRS</button>
+                  <button data-sub="mistake" onclick="openPracticeTab('mistake')">ล้างตา</button>
+                  <button data-sub="result" onclick="openPracticeTab('result')">ผล 3 ด่าน</button>
+                </div>
+              </div>
+
+              <!-- Sub: Library Hub (Topics + Mock Papers + Contextual Paywall) -->
+              <div id="p-hub">
+                <div class="grid-3 stack-mobile" style="margin-bottom:14px;">
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                      <strong>คิดวิเคราะห์</strong><span class="pill pill-pass mono">✓ 66%</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                      <button class="btn btn-tinted btn-sm" onclick="startQuiz('drill',0)">ตารางข้อมูล</button>
+                      <button class="btn btn-tinted btn-sm" onclick="startQuiz('drill',2)">เงื่อนไขสัญลักษณ์</button>
+                      <button class="btn btn-gray btn-sm" onclick="startQuiz('drill',3)">บทความร่วม</button>
+                      <button class="btn btn-gray btn-sm" onclick="startQuiz('drill',0)">อนุกรม</button>
+                    </div>
+                  </div>
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                      <strong>ภาษาอังกฤษ</strong><span class="pill pill-miss mono">! 46%</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                      <button class="btn btn-tinted btn-sm" onclick="startQuiz('drill',4)">Error ID</button>
+                      <button class="btn btn-gray btn-sm" onclick="startQuiz('drill',4)">Vocab</button>
+                      <button class="btn btn-gray btn-sm" onclick="startQuiz('drill',4)">Reading</button>
+                    </div>
+                  </div>
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                      <strong>กฎหมาย ก.พ.</strong><span class="pill pill-pass mono">✓ 74%</span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                      <button class="btn btn-tinted btn-sm" onclick="startQuiz('drill',1)">วิปกครอง ม.40</button>
+                      <button class="btn btn-gray btn-sm" onclick="openPracticeTab('srs')">ละเมิด / จริยธรรม</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sec-title">ข้อสอบจำลองสนามจริง (e-Exam)</div>
+                <div class="inset-list">
+                  <div class="inset-row" onclick="startQuiz('exam', 0)">
+                    <div><strong>Mini Mock 30 ข้อ (ทดลองฟรี)</strong><div class="muted">คละครบ 3 วิชา • 55 นาที</div></div>
+                    <span class="pill pill-pass">เริ่มสอบ →</span>
+                  </div>
+                  <div class="inset-row" onclick="openSheet('sheetPricing')">
+                    <div><strong>🔒 Full e-Exam ชุดที่ 1–10 (100 ข้อ / 3 ชม.)</strong><div class="muted">Closed-Book เหมือนสนาม ก.พ. + วิเคราะห์ Pacing</div></div>
+                    <span class="pill pill-gold">Exam Pass</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub: Quiz Engine (Confidence + Navigator Sheet + Strike + Expandable Why) -->
+              <div id="p-quiz" style="display:none;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                  <button class="btn btn-gray btn-sm mono" onclick="openQGrid()" title="ข้ามข้อ">☰ <span id="qIdxText">1/5</span></button>
+                  <div class="progress-slim"><div id="qProgBar" style="width:20%;"></div></div>
+                  <span class="pill pill-gray mono" id="modeBadge">Drill • 00:34</span>
+                  <button class="btn btn-gray btn-sm" onclick="toggleScratch()">ทดเลข</button>
+                  <button class="btn btn-gray btn-sm" id="flagBtn" onclick="toggleFlag()">ธง</button>
+                </div>
+
+                <div class="scratch-wrap" id="scratchBox">
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                    <strong>กระดาษทด</strong>
+                    <button class="btn btn-gray btn-sm" style="min-height:24px;" onclick="clearCanvas()">ล้าง</button>
+                  </div>
+                  <canvas class="scratch" id="scratchCanvas" width="760" height="130"></canvas>
+                </div>
+
+                <div class="split-layout" style="margin-top:10px;">
+                  <div class="exhibit-paper" id="exhibitBox"></div>
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                      <span class="pill pill-action" id="qTag"></span>
+                      <button class="btn btn-gray btn-sm" id="lawBtn" onclick="openSheet('sheetLaw')">ตัวบท ม.40</button>
+                    </div>
+                    <div id="qStem" style="font-size:var(--quiz-fs);font-weight:600;margin-bottom:10px;"></div>
+                    <div style="display:flex;flex-direction:column;gap:8px;" id="choicesBox"></div>
+
+                    <!-- Compact 1-Tap Confidence Bar (Restored!) -->
+                    <div class="conf-strip" id="confStrip">
+                      <button class="conf-btn" onclick="pickConf(this,'guess')">🎲 เดา</button>
+                      <button class="conf-btn active" onclick="pickConf(this,'unsure')">🤔 ลังเล</button>
+                      <button class="conf-btn" onclick="pickConf(this,'sure')">🎯 มั่นใจ</button>
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                      <button class="btn btn-primary" style="flex:1;" onclick="submitAnswer()">ตรวจคำตอบ</button>
+                      <button class="btn btn-tinted" id="hintBtn" onclick="showHint()">คำใบ้ AI</button>
+                      <button class="btn btn-gray" id="nextBtn" onclick="nextQ()">ถัดไป →</button>
+                    </div>
+                    <div id="hintOut" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--action-tint);font-size:13px;"></div>
+                    <div id="ansOut" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);font-size:13px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub: SRS Flashcard -->
+              <div id="p-srs" style="display:none;">
+                <div class="flashcard">
+                  <div>
+                    <span class="pill pill-flag">ทวนซ้ำ SRS • 1/8</span>
+                    <h3 style="margin:12px 0 6px;">"เจ้าหน้าที่ทำละเมิดในหน้าที่ ผู้เสียหายฟ้องตัวเจ้าหน้าที่ได้เลย"</h3>
+                    <div class="muted">นึกหลัก พ.ร.บ. ละเมิดฯ ม.5 ก่อนเปิดคำตอบ</div>
+                  </div>
+                  <div id="srsBack" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);">
+                    <span class="pill pill-pass">ไม่จริง</span>
+                    <p style="margin:6px 0 0;font-size:14.5px;">ต้องฟ้อง <span class="law-hl">หน่วยงานของรัฐ</span> เท่านั้น (เว้นทำนอกเหนือหน้าที่)</p>
+                  </div>
+                  <div style="margin-top:16px;">
+                    <button class="btn btn-primary" id="srsFlip" style="width:100%;" onclick="flipSrs()">ดูคำตอบ</button>
+                    <div class="grid-2" id="srsRate" style="display:none;margin-top:10px;grid-template-columns:repeat(4,1fr);">
+                      <button class="btn btn-gray btn-sm" onclick="rateSrs('10 นาที')">ลืม</button>
+                      <button class="btn btn-gray btn-sm" onclick="rateSrs('1 วัน')">ยาก</button>
+                      <button class="btn btn-tinted btn-sm" onclick="rateSrs('3 วัน')">จำได้</button>
+                      <button class="btn btn-primary btn-sm" onclick="rateSrs('7 วัน')">ง่าย</button>
+                    </div>
+                    <div id="srsMsg" class="muted" style="text-align:center;margin-top:6px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub: Mistake Bank -->
+              <div id="p-mistake" style="display:none;">
+                <div class="inset-list">
+                  <div class="inset-row" onclick="startQuiz('drill',2)"><div><strong>เงื่อนไขสัญลักษณ์ (พลาดซ้ำ 2 ครั้ง)</strong><div class="muted">มั่นใจแต่ตอบผิด (Hypercorrection)</div></div><span class="pill pill-miss">ซ่อม →</span></div>
+                  <div class="inset-row" onclick="startQuiz('drill',4)"><div><strong>Error ID: Each of + Plural N.</strong><div class="muted">ปักธงไว้ทบทวน</div></div><span class="pill pill-flag">ทวน →</span></div>
+                </div>
+              </div>
+
+              <!-- Sub: 3-Gate Result + Post-Value Sync Prompt -->
+              <div id="p-result" style="display:none;">
+                <div class="card" style="text-align:center;padding:22px;margin-bottom:12px;">
+                  <span class="pill pill-flag" style="margin-bottom:8px;">ขาดอีก 1 ด่าน</span>
+                  <h2 style="margin:0 0 4px;">สอบจำลองล่าสุด: 66 / 100</h2>
+                  <p class="muted" style="margin:0 0 14px;">ผ่านคิดวิเคราะห์และกฎหมายแล้ว เหลืออังกฤษอีก +6%</p>
+                  <div class="grid-3" style="margin-bottom:14px;">
+                    <div class="card" style="background:var(--pass-tint);box-shadow:none;"><strong style="color:var(--pass);">✓ วิเคราะห์ 72%</strong></div>
+                    <div class="card" style="background:var(--miss-tint);box-shadow:none;"><strong style="color:var(--miss);">! อังกฤษ 44%</strong></div>
+                    <div class="card" style="background:var(--pass-tint);box-shadow:none;"><strong style="color:var(--pass);">✓ กฎหมาย 76%</strong></div>
+                  </div>
+                  <button class="btn btn-primary" onclick="startQuiz('drill',4)">ซ้อมอังกฤษต่อเลย</button>
+                </div>
+                <div class="card" style="background:var(--action-tint);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div><strong>เก็บสถิติไว้ไม่ให้หาย</strong><div class="muted">เชื่อมบัญชีเพื่อ Sync ข้ามมือถือและเว็บ</div></div>
+                  <button class="btn btn-primary btn-sm" onclick="openSheet('sheetPricing')">เชื่อม Google / Apple</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 3: LAWS & CHEAT SHEETS -->
+            <section class="view" id="view-laws">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                <h1 class="h1">กฎหมาย &amp; สูตร</h1>
+                <div class="apple-seg">
+                  <button class="active" id="l-acts" onclick="switchLaw('acts')">พ.ร.บ. 6 ฉบับ</button>
+                  <button id="l-cheat" onclick="switchLaw('cheat')">ตารางจำด่วน</button>
+                </div>
+              </div>
+              <div id="law-acts" class="inset-list">
+                <div class="inset-row" onclick="openSheet('sheetLaw')"><div><strong>พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง</strong><div class="muted">อัปเดตล่าสุด • ม.40 อุทธรณ์</div></div><span class="pill pill-flag">Law Watch</span></div>
+                <div class="inset-row" onclick="openSheet('sheetLaw')"><div><strong>พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน</strong><div class="muted">ส่วนกลาง / ภูมิภาค / ท้องถิ่น</div></div><span class="muted">›</span></div>
+                <div class="inset-row" onclick="openSheet('sheetLaw')"><div><strong>พ.ร.ฎ. กิจการบ้านเมืองที่ดี</strong><div class="muted">ธรรมาภิบาล 7 หลัก</div></div><span class="muted">›</span></div>
+                <div class="inset-row" onclick="openSheet('sheetLaw')"><div><strong>พ.ร.บ. ความรับผิดทางละเมิดฯ</strong><div class="muted">ฟ้องหน่วยงาน / ไล่เบี้ย ม.5, 8</div></div><span class="muted">›</span></div>
+                <div class="inset-row" onclick="openSheet('sheetLaw')"><div><strong>พ.ร.บ. มาตรฐานทางจริยธรรม</strong><div class="muted">จริยธรรม 7 ประการ</div></div><span class="muted">›</span></div>
+                <div class="inset-row" onclick="openSheet('sheetLaw')"><div><strong>ป.อาญา ตำแหน่งหน้าที่</strong><div class="muted">ม.147–166 (ม.157)</div></div><span class="muted">›</span></div>
+              </div>
+              <div id="law-cheat" style="display:none;">
+                <div class="grid-2 stack-mobile">
+                  <div class="card">
+                    <div style="font-weight:700;margin-bottom:8px;">ระยะเวลากฎหมายที่ออกบ่อย</div>
+                    <div class="mono" style="font-size:13px;display:flex;flex-direction:column;gap:6px;">
+                      <div><strong>15 วัน</strong> — อุทธรณ์คำสั่ง (แจ้งสิทธิครบ)</div>
+                      <div><strong>30 วัน</strong> — พิจารณาอุทธรณ์</div>
+                      <div><strong>90 วัน</strong> — ฟ้องศาลปกครอง</div>
+                      <div><strong>1 ปี</strong> — ไม่แจ้งสิทธิอุทธรณ์ / ฟ้องละเมิด</div>
+                    </div>
+                  </div>
+                  <div class="card">
+                    <div style="font-weight:700;margin-bottom:8px;">รหัสตอบ "เงื่อนไขสัญลักษณ์"</div>
+                    <div style="font-size:13.5px;display:flex;flex-direction:column;gap:5px;">
+                      <div><strong>ก.</strong> จริงทั้งคู่ &nbsp;|&nbsp; <strong>ข.</strong> เท็จทั้งคู่</div>
+                      <div><strong>ค.</strong> ไม่แน่ชัดทั้งคู่ &nbsp;|&nbsp; <strong>ง.</strong> ต่างกัน</div>
+                      <div class="muted" style="margin-top:4px;">เครื่องหมายสวนทาง (&gt; &lt;) = ไม่แน่ชัดทันที</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 4: PROGRESS, STEAM ACHIEVEMENTS & SETTINGS -->
+            <section class="view" id="view-profile">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                <h1 class="h1" style="margin:0;">ความก้าวหน้า &amp; ตราความสำเร็จ</h1>
+                <button class="btn btn-primary" style="padding:8px 14px;font-size:12.5px;" onclick="triggerSteamDemo()">🏆 ทดสอบ Steam Pop-up</button>
+              </div>
+
+              <!-- Steam Achievement Summary Card -->
+              <div class="card" style="margin-bottom:14px;">
+                <div class="steam-header">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <img src="brand/styles/style2_bold_geometric.jpg" alt="น้องวิเชียรมาศ" style="width:46px;height:46px;border-radius:12px;object-fit:cover;"/>
+                    <div>
+                      <strong style="font-size:15px;">ตราความสำเร็จ (Steam + EdTech • 12 เควส)</strong>
+                      <div class="muted" id="steamSummarySub" style="font-size:12.5px;">ปลดล็อกแล้ว 6 / 12 ตรา (50%) • อิงหลัก Learning Science • แตะตราที่ล็อกเพื่อจำลองปลดล็อก</div>
+                    </div>
+                  </div>
+                  <span class="pill pill-gold" id="steamPctPill">50% Complete</span>
+                </div>
+                <div class="steam-bar-bg"><div class="steam-bar-fill" id="steamMasterBar" style="width:50%;"></div></div>
+                <div class="steam-cats" id="steamCats">
+                  <button class="steam-cat active" onclick="filterBadges('all', this)">ทั้งหมด (12)</button>
+                  <button class="steam-cat" onclick="filterBadges('meta', this)">รู้ตัว &amp; มั่นใจ (3)</button>
+                  <button class="steam-cat" onclick="filterBadges('srs', this)">ทวนซ้ำ SM-2 (3)</button>
+                  <button class="steam-cat" onclick="filterBadges('mastery', this)">เชี่ยวชาญรายบท (3)</button>
+                  <button class="steam-cat" onclick="filterBadges('pacing', this)">คุมเวลา &amp; สอบจริง (3)</button>
+                </div>
+                <div class="steam-list" id="steamBadgeList"></div>
+              </div>
+
+              <div class="inset-list" style="margin-bottom:14px;">
+                <div class="inset-row" onclick="openSheet('sheetInsights')"><div><strong>วิเคราะห์จุดพลาด &amp; Pacing</strong><div class="muted">Hypercorrection 5 ข้อ • Time-Trap 3 ข้อ</div></div><span class="muted">›</span></div>
+                <div class="inset-row" onclick="openSheet('sheetPricing')"><div><strong>แพ็กเกจ &amp; Cloud Sync</strong><div class="muted">Guest (Local-First) • Exam Pass ฿399/ปี</div></div><span class="pill pill-action">อัปเกรด</span></div>
+                <div class="inset-row" style="cursor:default;">
+                  <div><strong>ขนาดตัวอักษรข้อสอบ</strong></div>
+                  <div class="apple-seg">
+                    <button onclick="setFs('14px',this)">เล็ก</button>
+                    <button class="active" onclick="setFs('16px',this)">กลาง</button>
+                    <button onclick="setFs('18px',this)">ใหญ่</button>
+                  </div>
+                </div>
+                <div class="inset-row" onclick="alert('ดาวน์โหลดตารางซ้อม (.ics) แล้ว!')"><div><strong>เตือนอ่านหนังสือลงปฏิทิน (.ics)</strong><div class="muted">คลังออฟไลน์พร้อมใช้งาน 1,250 ข้อ</div></div><span class="pill pill-pass">✓ พร้อม</span></div>
+              </div>
+            </section>
+
+          </main>
+
+          <!-- Mobile Bottom Tab Bar (4 Clean Tabs) -->
+          <nav class="bottom-nav">
+            <button class="nav-btn active" data-tab="today" onclick="go('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>วันนี้</span></button>
+            <button class="nav-btn" data-tab="practice" onclick="go('practice')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>คลังฝึก</span></button>
+            <button class="nav-btn" data-tab="laws" onclick="go('laws')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>กฎหมาย</span></button>
+            <button class="nav-btn" data-tab="profile" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span>ฉัน</span></button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Steam-style Achievement Toast Pop-up -->
+      <div class="steam-toast" id="steamToast" onclick="go('profile');this.classList.remove('show');">
+        <div class="steam-badge-wrap" id="steamToastIcon" style="width:46px;height:46px;"></div>
+        <div style="flex:1;min-width:0;">
+          <div class="steam-toast-label">ปลดล็อกตราแล้ว!</div>
+          <div class="steam-toast-title" id="steamToastTitle">แม่นยำ 5 ข้อติด (Streak x5)</div>
+          <div class="steam-toast-sub" id="steamToastSub">แตะเพื่อดูในคลังตรา • 14.2% ของผู้สอบ</div>
+        </div>
+      </div>
+
+      <!-- Sheets -->
+      <div class="modal-bg" id="sheetQGrid" onclick="if(event.target===this)closeSheet('sheetQGrid')">
+        <div class="sheet">
+          <div class="grabber"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>ตัวนำทางข้อสอบ (กระโดดข้ามข้อ)</strong>
+            <span class="muted mono">ปักธงสีส้ม</span>
+          </div>
+          <div class="qgrid" id="qgridCells"></div>
+          <button class="btn btn-gray" style="width:100%;" onclick="closeSheet('sheetQGrid')">ปิด</button>
+        </div>
+      </div>
+
+      <div class="modal-bg" id="sheetOnboarding" onclick="if(event.target===this)closeSheet('sheetOnboarding')">
+        <div class="sheet">
+          <div class="grabber"></div>
+          <h3 style="margin:0 0 8px;">ตั้งเป้าหมายสอบ ก.พ.</h3>
+          <select onchange="document.getElementById('goalSub').textContent='อีก 48 วัน สอบ e-Exam • '+this.value"
+            style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--ground);color:var(--ink);font-family:var(--font);margin-bottom:12px;">
+            <option>นักวิชาการ / ปฏิบัติการ</option><option>ปลัดอำเภอ</option><option>นิติกร / ทรัพยากรบุคคล</option><option>นักวิชาการคอมพิวเตอร์</option>
+          </select>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="setTrack('ba');closeSheet('sheetOnboarding');">ป.ตรี (60/50/60)</button>
+            <button class="btn btn-tinted" style="flex:1;" onclick="setTrack('ma');closeSheet('sheetOnboarding');">ป.โท (65/50/60)</button>
+          </div>
+          <button class="btn btn-gray" style="width:100%;" onclick="closeSheet('sheetOnboarding')">ปิด</button>
+        </div>
+      </div>
+
+      <div class="modal-bg" id="sheetLaw" onclick="if(event.target===this)closeSheet('sheetLaw')">
+        <div class="sheet">
+          <div class="grabber"></div>
+          <h3 style="margin:0 0 6px;">พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง ม.40</h3>
+          <p style="font-size:14px;margin:0 0 12px;">คำสั่งทางปกครองที่อาจอุทธรณ์ได้ <span class="law-hl">ต้องระบุสิทธิ ยื่นต่อใคร และระยะเวลา</span> (ปกติ 15 วัน; ถ้าไม่แจ้ง ขยายเป็น 1 ปี)</p>
+          <button class="btn btn-primary" style="width:100%;" onclick="closeSheet('sheetLaw')">เข้าใจแล้ว</button>
+        </div>
+      </div>
+
+      <div class="modal-bg" id="sheetInsights" onclick="if(event.target===this)closeSheet('sheetInsights')">
+        <div class="sheet">
+          <div class="grabber"></div>
+          <h3 style="margin:0 0 10px;">วิเคราะห์จุดพลาด (Pattern Alerts)</h3>
+          <div style="padding:10px;border-radius:10px;background:var(--miss-tint);margin-bottom:8px;"><strong style="color:var(--miss);">มั่นใจแต่ผิด 5 ข้อ</strong> — มักพลาดในเงื่อนไขสัญลักษณ์</div>
+          <div style="padding:10px;border-radius:10px;background:var(--flag-tint);margin-bottom:12px;"><strong style="color:var(--flag);">ใช้เวลานาน 3 ข้อ</strong> — โจทย์ตารางเฉลี่ย 4:12 น./ข้อ</div>
+          <button class="btn btn-gray" style="width:100%;" onclick="closeSheet('sheetInsights')">ปิด</button>
+        </div>
+      </div>
+
+      <div class="modal-bg" id="sheetPricing" onclick="if(event.target===this)closeSheet('sheetPricing')">
+        <div class="sheet">
+          <div class="grabber"></div>
+          <h3 style="margin:0 0 4px;">ปลดล็อก Baigorpor Exam Pass</h3>
+          <p class="muted" style="margin:0 0 12px;">ทำ Full e-Exam 100 ข้อไม่จำกัด + AI Socratic + SRS เต็มรูปแบบ</p>
+          <div class="card" style="background:var(--action-tint);margin-bottom:10px;"><strong>Exam Pass 1 ปี — ฿399</strong><div class="muted">คุ้มที่สุด • คืนเงินได้ใน 14 วัน</div></div>
+          <div class="card" style="background:var(--ground);margin-bottom:12px;"><strong>รายเดือน — ฿129</strong><div class="muted">ยกเลิกได้ทุกเมื่อ</div></div>
+          <button class="btn btn-primary" style="width:100%;" onclick="closeSheet('sheetPricing')">เริ่มทดลองใช้งาน / Sign in</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let track = 'ba', learnerState = 'active', qIdx = 0, qMode = 'drill', hintIdx = 0;
+    const answers = {}, flagged = new Set(), struck = new Set();
+
+    const tracks = {
+      ba: { pill: 'ป.ตรี • 60/50/60', cats: [{n:'คิดวิเคราะห์',p:60,s:66,i:0},{n:'ภาษาอังกฤษ',p:50,s:46,i:4},{n:'กฎหมาย ก.พ.',p:60,s:74,i:1}] },
+      ma: { pill: 'ป.โท • 65/50/60', cats: [{n:'คิดวิเคราะห์',p:65,s:62,i:0},{n:'ภาษาอังกฤษ',p:50,s:46,i:4},{n:'กฎหมาย ก.พ.',p:60,s:74,i:1}] }
+    };
+
+    const qs = [
+      { tag:'ตารางข้อมูล', stem:'มูลค่าส่งออกข้าว+ยางพารา ปี 2568 เพิ่มจากปี 2567 ร้อยละเท่าใด?', ex:`<strong>ส่งออก (ล้านบาท)</strong><table class="exhibit-table"><tr><th>สินค้า</th><th>2567</th><th>2568</th></tr><tr><td>ข้าว</td><td>120,000</td><td>138,000</td></tr><tr><td>ยาง</td><td>80,000</td><td>82,000</td></tr></table>`, ch:[['A','8.5%'],['B','10.0%'],['C','12.5%'],['D','15.0%']], ok:'B', hint:'ปี 2567 รวม 200,000 → ปี 2568 รวม 220,000 (+20,000)', why:'20,000 / 200,000 = 10.0%', allWhy:{A:'ผิด: ใช้ฐานรวมผิด',B:'ถูก: (220,000 - 200,000) / 200,000 = 10.0%',C:'ผิด: คิดจากส่วนต่างเฉพาะข้าวไม่ครบ',D:'ผิด: เป็นอัตราเพิ่มของข้าวอย่างเดียว'} },
+      { tag:'วิปกครอง ม.40', stem:'คำสั่งทางปกครองไม่แจ้งสิทธิอุทธรณ์ มีผลอย่างไร?', ex:'<strong>กฎหมาย ก.พ.</strong><div class="muted">กดปุ่ม "ตัวบท ม.40" ด้านขวาเพื่อดูข้อกฎหมายได้ในโหมดฝึก</div>', ch:[['A','เป็นโมฆะ'],['B','ขยายอุทธรณ์เป็น 1 ปี'],['C','คง 15 วัน'],['D','ฟ้องใน 30 วัน']], ok:'B', hint:'กฎหมายคุ้มครองประชาชนให้ขยายเวลาเป็น 1 ปี', why:'มาตรา 40 วรรคสอง ขยายเวลาอุทธรณ์เป็น 1 ปี', allWhy:{A:'ผิด: คำสั่งยังคงมีผลสมบูรณ์',B:'ถูก: กฎหมายขยายเวลาอุทธรณ์ให้เป็น 1 ปี',C:'ผิด: 15 วันใช้เมื่อแจ้งสิทธิครบถ้วน',D:'ผิด: ต้องอุทธรณ์ก่อนฟ้องศาล'} },
+      { tag:'เงื่อนไขสัญลักษณ์', stem:'A ≥ B > C = D และ D < E<br>สรุป 1: A > D | สรุป 2: B > E', ex:'<strong>รหัสคำตอบ</strong><div class="muted">ก=จริงคู่ · ข=เท็จคู่ · ค=ไม่แน่ชัดคู่ · ง=ต่างกัน</div>', ch:[['ก','จริงทั้งคู่'],['ข','เท็จทั้งคู่'],['ค','ไม่แน่ชัดทั้งคู่'],['ง','คำตอบต่างกัน']], ok:'ง', hint:'สรุป 1 จริงแน่นอน แต่สรุป 2 เครื่องหมายสวนทาง (= ไม่แน่ชัด)', why:'สรุป 1 จริง, สรุป 2 ไม่แน่ชัด → ต่างกัน (ง.)', allWhy:{'ก':'ผิด: สรุป 2 ไม่แน่ชัด','ข':'ผิด: สรุป 1 จริงแน่นอน','ค':'ผิด: สรุป 1 จริงแน่นอน','ง':'ถูก: สรุป 1 จริง แต่สรุป 2 ไม่แน่ชัด'} },
+      { tag:'บทความร่วม', stem:'ข้อใดคือสาระสำคัญของการปรับระบบราชการดิจิทัล?', ex:'<strong>บทความ</strong><br>"ราชการดิจิทัลไม่ใช่แค่สแกน PDF แต่คือการออกแบบกระบวนการทำงานใหม่เพื่อลดขั้นตอนซ้ำซ้อน"', ch:[['A','สแกนเป็น PDF'],['B','รื้อกระบวนการลดซ้ำซ้อน'],['C','ลดจำนวนคน'],['D','ยกเลิก พ.ร.บ.']], ok:'B', hint:'สังเกตข้อความหลังคำว่า "แต่คือ..."', why:'แก่นหลักคือออกแบบกระบวนการใหม่ลดขั้นตอน', allWhy:{A:'ผิด: บทความปฏิเสธสิ่งนี้',B:'ถูก: ใจความสำคัญหลังคำว่า "แต่คือ"',C:'ผิด: ไม่ได้กล่าวถึง',D:'ผิด: ไม่ได้กล่าวถึง'} },
+      { tag:'Error ID', stem:'Each of the candidates <u>are</u> (A) required <u>to pass</u> (B) all sections <u>of</u> (C) the exam.', ex:'<strong>Tip:</strong> ดูคำนามหลักหน้า "of" ว่าเป็นเอกพจน์หรือพหูพจน์', ch:[['A','are → is'],['B','to pass'],['C','of'],['D','exam']], ok:'A', hint:'ประธานตัวจริงคือ Each (เอกพจน์)', why:'Each of + N.พหูพจน์ ใช้กริยาเอกพจน์ (is)', allWhy:{A:'ถูก: Each เป็นเอกพจน์ต้องใช้ is',B:'ถูกไวยากรณ์แล้ว',C:'ถูกไวยากรณ์แล้ว',D:'ถูกไวยากรณ์แล้ว'} }
+    ];
+
+    function renderToday() {
+      const t = tracks[track];
+      document.getElementById('trackPill').textContent = t.pill;
+      const isZero = learnerState === 'zero';
+      document.getElementById('streakPill').textContent = isZero ? 'เริ่มต้นใหม่' : '🔥 5 วันติด';
+      document.getElementById('todayRankPill').textContent = isZero ? 'ระดับ 0/5 • ยังไม่วัดระดับ' : 'ระดับ 3/5 • พกดินสอ';
+      document.getElementById('heroEyebrow').textContent = isZero ? 'ยังไม่รู้จุดอ่อนใช่ไหม?' : 'ก้าวที่เร็วที่สุดสู่ใบ ก.พ. วันนี้';
+      document.getElementById('heroHeadline').textContent = isZero ? 'ทดสอบวัดระดับ 15 ข้อฟรี' : 'เก็บภาษาอังกฤษอีก +4%';
+      document.getElementById('heroSub').textContent = isZero ? 'ใช้เวลา 10 นาที เพื่อประเมินทั้ง 3 วงแหวน' : 'ชุดฝึกจุดอ่อน 10 ข้อ • ประมาณ 10 นาที';
+      document.getElementById('heroCtaBtn').textContent = isZero ? 'วัดระดับเลย →' : 'เริ่มเลย →';
+
+      const r = 24, c = 2 * Math.PI * r;
+      document.getElementById('ringsRow').innerHTML = t.cats.map(x => {
+        const score = isZero ? 0 : x.s;
+        const ok = score >= x.p;
+        const col = isZero ? 'var(--muted)' : ok ? 'var(--pass)' : score >= x.p - 6 ? 'var(--flag)' : 'var(--miss)';
+        const badgeIcon = isZero ? '—' : ok ? '✓' : '!';
+        const badgeBg = isZero ? 'var(--muted)' : ok ? 'var(--pass)' : score >= x.p - 6 ? 'var(--flag)' : 'var(--miss)';
+        return `<div class="ring-tile" onclick="startQuiz('drill',${x.i})">
+          <div class="ring-box">
+            <span class="ring-status-badge" style="background:${badgeBg};">${badgeIcon}</span>
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="6.5"/>
+            <circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-score/100)}"/></svg>
+            <span class="ring-val" style="color:${col}">${isZero ? '—' : score+'%'}</span>
+          </div>
+          <div class="ring-name">${x.n}</div>
+          <div class="ring-goal">เป้า ${x.p}%</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('todayQueueTitle').textContent = isZero ? 'แนะนำสำหรับวันแรก' : 'คิวทบทวนที่ครบกำหนดวันนี้';
+      document.getElementById('todayQueueList').innerHTML = isZero
+        ? `<div class="inset-row" onclick="startQuiz('drill',0)"><div><strong>1. ทำแบบทดสอบวินิจฉัย (Diagnostic)</strong><div class="muted">รู้ทันทีว่าวิชาไหนต้องซ่อมก่อน</div></div><span class="pill pill-action">เริ่ม →</span></div>
+           <div class="inset-row" onclick="go('laws')"><div><strong>2. อ่านสรุปกฎหมาย ก.พ. 6 ฉบับ</strong><div class="muted">เก็บจุดออกสอบบ่อยก่อนลงสนาม</div></div><span class="muted">›</span></div>`
+        : `<div class="inset-row" onclick="openPracticeTab('srs')"><div><strong>🧠 ทวนซ้ำตามจังหวะการลืม (SRS)</strong><div class="muted">ครบกำหนดวันนี้ • กฎหมาย &amp; ศัพท์</div></div><span class="pill pill-flag">8 การ์ด</span></div>
+           <div class="inset-row" onclick="openPracticeTab('mistake')"><div><strong>🔥 ล้างตาข้อที่เคยพลาด</strong><div class="muted">รวมข้อที่มั่นใจแต่ผิด + ข้อปักธง</div></div><span class="pill pill-miss">14 ข้อ</span></div>`;
+    }
+
+    function heroAction() { startQuiz('drill', learnerState === 'zero' ? 0 : 4); }
+    function setLearnerState(s) {
+      learnerState = s;
+      document.getElementById('st-active').classList.toggle('active', s==='active');
+      document.getElementById('st-zero').classList.toggle('active', s==='zero');
+      // Steam-style 12 Achievements grounded in EdTech / Learning Science (4 Pillars x 3 Quests)
+    const steamBadges = [
+      // 1. Metacognition & Calibration
+      { id:'b1', cat:'meta', tag:'Baseline Assessment', title:'รู้ระดับตัวเอง', desc:'ทำ Diagnostic จบชุดแรกเพื่อสร้างแผนที่จุดแข็ง-จุดอ่อน', cur:1, max:1, rarity:'71.0%', bg:'#1E293B', ring:'#10B981', icon:'<path d="M16 28c0-7 5-12 12-13-1 7-5 12-12 13z" fill="#10B981"/><path d="M16 28c0-5-4-9-9-10 1 5 4 9 9 10z" fill="#34D399"/><path d="M13 31l4 4 9-9" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+      { id:'b2', cat:'meta', tag:'Confidence Calibration', title:'รู้จริงไม่เดาสุ่ม', desc:'ตอบถูกพร้อมเลือกความมั่นใจ 🎯 มั่นใจ ต่อเนื่อง 5 ข้อ', cur:5, max:5, rarity:'18.4%', bg:'#1E293B', ring:'#10B981', icon:'<polygon points="26,10 15,26 23,26 21,38 33,22 25,22" fill="#FBBF24"/>' },
+      { id:'b3', cat:'meta', tag:'Hypercorrection Effect', title:'นักล่าจุดพลาด', desc:'แก้โจทย์ที่เคย "มั่นใจแต่ผิด" จนจำได้แม่นในรอบทบทวน 5 ข้อ', cur:5, max:5, rarity:'11.6%', bg:'#1E293B', ring:'#EF4444', icon:'<circle cx="24" cy="24" r="13" fill="#EF4444"/><circle cx="24" cy="24" r="8" fill="#FFFBEB"/><circle cx="24" cy="24" r="3.5" fill="#EF4444"/><polygon points="33,11 24,23 28,23 25,29 36,16 31,16" fill="#FBBF24"/>' },
+
+      // 2. Spaced Repetition & Retrieval Practice
+      { id:'b4', cat:'srs', tag:'Retrieval Practice', title:'ดึงความจำครั้งแรก', desc:'ทบทวนคิว Flashcard / SRS ครบชุดแรกโดยคิดคำตอบก่อนพลิกดูเฉลย', cur:1, max:1, rarity:'49.2%', bg:'#3B82F6', ring:'#93C5FD', icon:'<polygon points="13,18 16,11 21,16" fill="#1E293B"/><polygon points="35,18 32,11 27,16" fill="#1E293B"/><circle cx="24" cy="25" r="10" fill="#FFFBEB"/><ellipse cx="24" cy="26" rx="6" ry="5" fill="#1E293B"/><circle cx="21" cy="25" r="1.5" fill="#60A5FA"/><circle cx="27" cy="25" r="1.5" fill="#60A5FA"/>' },
+      { id:'b5', cat:'srs', tag:'SM-2 Spacing Effect', title:'ทวนซ้ำตามจังหวะสมอง', desc:'เคลียร์คิวทบทวน SM-2 ก่อนลืม (Forgetting Curve) ครบ 5 วัน', cur:5, max:5, rarity:'16.8%', bg:'#1E293B', ring:'#F59E0B', icon:'<path d="M24 9c3 5 9 8 9 15a9 9 0 1 1-18 0c0-4 2-7 5-10 0 3 2 4 4 4 0-3 0-6 0-9z" fill="#EF4444"/><path d="M24 17c2 3 5 5 5 8a5 5 0 0 1-10 0c0-2 1-4 3-5 0 2 1 2 2 2v-5z" fill="#FBBF24"/>' },
+      { id:'b6', cat:'srs', tag:'Interleaved Practice', title:'ฝึกสลับหมวด', desc:'ทำชุดฝึกแบบผสมคละทุกหมวด (Interleaving) แทนการท่องทีละบท 3 ชุด', cur:2, max:3, rarity:'13.5%', bg:'#1E293B', ring:'#3B82F6', icon:'<polygon points="24,11 35,17 24,23 13,17" fill="#60A5FA"/><polygon points="13,17 24,23 24,35 13,29" fill="#3B82F6"/><polygon points="35,17 24,23 24,35 35,29" fill="#FFFBEB"/><path d="M15 31l7-6 4 3 7-7" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+
+      // 3. Mastery Learning & Evidence-Based
+      { id:'b7', cat:'mastery', tag:'Elaborative Interrogation', title:'อ้างอิงตัวบทกฎหมาย', desc:'กดเปิดดู "ตัวบทกฎหมาย" และเหตุผลตัวลวงในโหมด Drill ครบ 10 ข้อ', cur:4, max:10, rarity:'8.9%', bg:'#1E293B', ring:'#F59E0B', icon:'<path d="M24 12v22M16 17h16" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/><path d="M16 17l-4 9h8l-4-9zm16 0l-4 9h8l-4-9z" fill="#F59E0B"/><rect x="18" y="33" width="12" height="3" rx="1.5" fill="#FBBF24"/>' },
+      { id:'b8', cat:'mastery', tag:'Mastery Threshold', title:'ผ่านเกณฑ์ระดับชั้น', desc:'ทำคะแนนรายหมวดถึงเกณฑ์ ป.ตรี (60/50/60) หรือ ป.โท (65/50/60)', cur:1, max:1, rarity:'22.1%', bg:'#3B82F6', ring:'#93C5FD', icon:'<path d="M12 16a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H21l-6 5v-5h-1a4 4 0 0 1-4-4V16z" fill="#FFFBEB"/><polygon points="24,16 26,21 31,21 27,24 28,29 24,26 20,29 21,24 17,21 22,21" fill="#F59E0B"/>' },
+      { id:'b9', cat:'mastery', tag:'Targeted Remediation', title:'ปิดจุดบอดถาวร', desc:'ยกระดับหมวดที่อ่อนที่สุด (Weakest Cluster) ให้เพิ่มขึ้น +15%', cur:9, max:15, rarity:'7.4%', bg:'#1E293B', ring:'#10B981', icon:'<rect x="13" y="25" width="5" height="9" rx="1.5" fill="#64748B"/><rect x="21" y="20" width="5" height="14" rx="1.5" fill="#3B82F6"/><rect x="29" y="13" width="5" height="21" rx="1.5" fill="#10B981"/>' },
+
+      // 4. Transfer & Exam Pacing
+      { id:'b10', cat:'pacing', tag:'Cognitive Fluency', title:'คุมจังหวะไร้ Time-Trap', desc:'ทำชุดฝึก 20 ข้อโดยไม่มีข้อใดใช้เวลาติดหล่มเกินเกณฑ์', cur:14, max:20, rarity:'9.4%', bg:'#EF4444', ring:'#FCA5A5', icon:'<circle cx="24" cy="26" r="10" fill="#FFFBEB" stroke="#1E293B" stroke-width="2.5"/><path d="M24 26l4-5" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/><rect x="21" y="12" width="6" height="3" rx="1" fill="#1E293B"/>' },
+      { id:'b11', cat:'pacing', tag:'Near-Transfer Simulation', title:'พิชิตสนาม e-Exam', desc:'สอบจำลองจับเวลาจริงผ่านเกณฑ์ทั้ง 3 หมวดในครั้งเดียว', cur:0, max:1, rarity:'12.4%', bg:'#1E293B', ring:'#F59E0B', icon:'<path d="M16 14h16v8a8 8 0 0 1-16 0v-8z" fill="#FBBF24"/><rect x="22" y="30" width="4" height="5" fill="#F59E0B"/><rect x="18" y="34" width="12" height="3" rx="1.5" fill="#FBBF24"/>' },
+      { id:'b12', cat:'pacing', tag:'Full Learning Mastery', title:'ใบ ก.พ. 100% (Platinum)', desc:'ปลดล็อกตราพฤติกรรมการเรียนรู้ครบทั้ง 11 เควส', cur:6, max:11, rarity:'1.3%', bg:'#1E293B', ring:'#E2E8F0', icon:'<polygon points="13,31 15,17 21,23 24,14 27,23 33,17 35,31" fill="#E2E8F0"/><rect x="13" y="32" width="22" height="3" rx="1.5" fill="#94A3B8"/>' }
+    ];
+    let badgeCat = 'all', toastTimer = null;
+
+    function badgeSvg(b) {
+      return `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="${b.bg}" stroke="${b.ring}" stroke-width="3"/>${b.icon}</svg>`;
+    }
+
+    function renderBadges() {
+      const unlockedCount = steamBadges.filter(b => b.cur >= b.max).length;
+      const pct = Math.round((unlockedCount / steamBadges.length) * 100);
+      document.getElementById('steamSummarySub').textContent = `ปลดล็อกแล้ว ${unlockedCount} / ${steamBadges.length} ตรา (${pct}%) • อิงหลัก Learning Science • แตะตราที่ล็อกเพื่อจำลองปลดล็อก`;
+      document.getElementById('steamPctPill').textContent = `${pct}% Complete`;
+      document.getElementById('steamMasterBar').style.width = `${pct}%`;
+
+      const list = badgeCat === 'all' ? steamBadges : steamBadges.filter(b => b.cat === badgeCat);
+      document.getElementById('steamBadgeList').innerHTML = list.map(b => {
+        const unlocked = b.cur >= b.max;
+        const barPct = Math.min(100, Math.round((b.cur / b.max) * 100));
+        return `<div class="steam-row ${unlocked ? 'unlocked' : 'locked'}" onclick="clickBadge('${b.id}')">
+          <div class="steam-badge-wrap">
+            ${badgeSvg(b)}
+            ${unlocked ? '' : '<span class="steam-lock-dot">🔒</span>'}
+          </div>
+          <div class="steam-meta">
+            <div class="steam-title">
+              <span>${b.title}</span>
+              <span class="pill pill-action" style="font-size:10px;padding:1px 7px;">${b.tag}</span>
+              ${unlocked ? '<span class="pill pill-pass" style="font-size:10.5px;padding:1px 7px;">ปลดล็อกแล้ว</span>' : ''}
+            </div>
+            <div class="steam-desc">${b.desc}</div>
+            <div class="steam-prog-row">
+              <div class="steam-mini-bar"><div class="steam-mini-fill" style="width:${barPct}%"></div></div>
+              <span class="mono muted" style="font-size:11px;">${b.cur}/${b.max}</span>
+            </div>
+          </div>
+          <div class="steam-rarity">${b.rarity}<br/><span style="font-size:9.5px;">ของผู้สอบ</span></div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterBadges(cat, btn) {
+      badgeCat = cat;
+      document.querySelectorAll('#steamCats .steam-cat').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderBadges();
+    }
+
+    function showSteamToast(b) {
+      const el = document.getElementById('steamToast');
+      document.getElementById('steamToastIcon').innerHTML = badgeSvg(b);
+      document.getElementById('steamToastTitle').textContent = b.title;
+      document.getElementById('steamToastSub').textContent = `แตะเพื่อดูในคลังตรา • ${b.rarity} ของผู้สอบ`;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+    }
+
+    function clickBadge(id) {
+      const b = steamBadges.find(x => x.id === id);
+      if (!b) return;
+      if (b.cur < b.max) {
+        b.cur = b.max;
+        const plat = steamBadges.find(x => x.id === 'b12');
+        if (plat && b.id !== 'b12') plat.cur = Math.min(plat.max, steamBadges.filter(x => x.id !== 'b12' && x.cur >= x.max).length);
+        renderBadges();
+      }
+      showSteamToast(b);
+    }
+
+    function triggerSteamDemo() {
+      const target = steamBadges.find(b => b.cur < b.max) || steamBadges[3];
+      clickBadge(target.id);
+    }
+
+    renderToday();
+    renderBadges();
+    }
+
+    function go(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    }
+    function openPracticeTab(sub) {
+      go('practice');
+      document.querySelectorAll('#view-practice .apple-seg button').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+      ['hub','quiz','srs','mistake','result'].forEach(k => document.getElementById('p-' + k).style.display = k === sub ? 'block' : 'none');
+    }
+    function startQuiz(mode, idx) { qMode = mode; qIdx = idx; openPracticeTab('quiz'); renderQ(); }
+
+    function renderQ() {
+      const q = qs[qIdx];
+      document.getElementById('qIdxText').textContent = `${qIdx+1}/${qs.length}`;
+      document.getElementById('qProgBar').style.width = `${((qIdx+1)/qs.length)*100}%`;
+      document.getElementById('modeBadge').textContent = qMode === 'exam' ? 'e-Exam • 02:58' : 'Drill • 00:34';
+      document.getElementById('qTag').textContent = q.tag;
+      document.getElementById('qStem').innerHTML = q.stem;
+      document.getElementById('exhibitBox').innerHTML = qMode === 'exam' && qIdx === 1 ? '<strong>Closed-Book e-Exam</strong><div class="muted">ปิดตัวบทระหว่างสอบ</div>' : q.ex;
+      document.getElementById('lawBtn').style.display = qMode === 'drill' ? 'inline-flex' : 'none';
+      document.getElementById('hintBtn').style.display = qMode === 'drill' ? 'inline-flex' : 'none';
+      document.getElementById('confStrip').style.display = qMode === 'drill' ? 'flex' : 'none';
+      document.getElementById('hintOut').style.display = 'none';
+      document.getElementById('ansOut').style.display = 'none';
+      document.getElementById('flagBtn').classList.toggle('btn-tinted', flagged.has(qIdx));
+      renderChoices(false);
+    }
+
+    function renderChoices(checked) {
+      const q = qs[qIdx], sel = answers[qIdx];
+      document.getElementById('choicesBox').innerHTML = q.ch.map(([k,t]) => {
+        let cls = 'choice-btn';
+        if (struck.has(`${qIdx}-${k}`)) cls += ' struck';
+        if (checked && qMode === 'drill') { if (k === q.ok) cls += ' correct'; else if (sel === k) cls += ' wrong'; }
+        else if (sel === k) cls += ' selected';
+        return `<div class="choice-row">
+          <button class="${cls}" onclick="answers[${qIdx}]='${k}';renderChoices(false)"><span class="choice-key">${k}</span><span>${t}</span></button>
+          <button class="strike-btn" title="ตัดตัวเลือก" onclick="struck.has('${qIdx}-${k}')?struck.delete('${qIdx}-${k}'):struck.add('${qIdx}-${k}');renderChoices(false);">—</button>
+        </div>`;
+      }).join('');
+    }
+
+    function pickConf(btn) { btn.parentElement.querySelectorAll('.conf-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+
+    function submitAnswer() {
+      const sel = answers[qIdx];
+      if (!sel) { alert('เลือกคำตอบก่อนครับ'); return; }
+      const out = document.getElementById('ansOut'); out.style.display = 'block';
+      if (qMode === 'exam') { out.innerHTML = `บันทึกข้อ ${sel} แล้ว — กด <strong>☰</strong> ด้านบนเพื่อข้ามข้อ หรือดู <strong>ผล 3 ด่าน</strong>`; return; }
+      renderChoices(true);
+      const q = qs[qIdx], ok = sel === q.ok;
+      const details = Object.entries(q.allWhy).map(([k,v]) => `<div style="margin-top:3px;${k===q.ok?'font-weight:600;color:var(--pass);':''}"><strong>${k}:</strong> ${v}</div>`).join('');
+      out.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div><span class="pill ${ok?'pill-pass':'pill-miss'}">${ok?'ถูกต้อง':'ยังไม่ถูก'}</span> <strong style="margin-left:6px;">${q.why}</strong></div>
+          <button class="btn btn-gray btn-sm" style="min-height:26px;" onclick="const d=this.parentElement.nextElementSibling;d.style.display=d.style.display==='none'?'block':'none';">ดูเหตุผล A–D</button>
+        </div>
+        <div style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);">${details}</div>`;
+    }
+
+    function openQGrid() {
+      document.getElementById('qgridCells').innerHTML = qs.map((_, i) => {
+        const c = i === qIdx ? 'cur' : flagged.has(i) ? 'flg' : answers[i] ? 'ans' : '';
+        return `<button class="qtile ${c}" onclick="qIdx=${i};closeSheet('sheetQGrid');renderQ();">${i+1}</button>`;
+      }).join('');
+      openSheet('sheetQGrid');
+    }
+
+    function showHint() { const h = document.getElementById('hintOut'); h.style.display = 'block'; h.textContent = '💡 ' + qs[qIdx].hint; }
+    function nextQ() { qIdx = (qIdx + 1) % qs.length; renderQ(); }
+    function toggleFlag() { flagged.has(qIdx) ? flagged.delete(qIdx) : flagged.add(qIdx); renderQ(); }
+    function flipSrs() { document.getElementById('srsBack').style.display='block'; document.getElementById('srsFlip').style.display='none'; document.getElementById('srsRate').style.display='grid'; }
+    function rateSrs(t) { document.getElementById('srsMsg').textContent = 'จัดคิวทบทวนอีก ' + t; }
+    function switchLaw(s) {
+      document.getElementById('l-acts').classList.toggle('active', s==='acts');
+      document.getElementById('l-cheat').classList.toggle('active', s==='cheat');
+      document.getElementById('law-acts').style.display = s==='acts'?'block':'none';
+      document.getElementById('law-cheat').style.display = s==='cheat'?'block':'none';
+    }
+    function setFs(px, btn) { document.documentElement.style.setProperty('--quiz-fs', px); btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+    function setTheme(t) { document.documentElement.setAttribute('data-theme', t); document.getElementById('t-light').classList.toggle('active', t==='light'); document.getElementById('t-dark').classList.toggle('active', t==='dark'); }
+    function setTrack(tr) { track = tr; document.getElementById('tr-ba').classList.toggle('active', tr==='ba'); document.getElementById('tr-ma').classList.toggle('active', tr==='ma'); renderToday(); }
+    function setViewport(v) { document.getElementById('appFrame').classList.toggle('mobile', v==='mobile'); document.getElementById('vp-desk').classList.toggle('active', v==='desktop'); document.getElementById('vp-mob').classList.toggle('active', v==='mobile'); }
+    function openSheet(id) { document.getElementById(id).classList.add('open'); }
+    function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+    // Scratchpad
+    function toggleScratch() { document.getElementById('scratchBox').classList.toggle('open'); }
+    const cv = document.getElementById('scratchCanvas'), cx = cv.getContext('2d'); let dr = false;
+    function gp(e){const r=cv.getBoundingClientRect(),x=e.touches?e.touches[0].clientX:e.clientX,y=e.touches?e.touches[0].clientY:e.clientY;return{x:(x-r.left)*(cv.width/r.width),y:(y-r.top)*(cv.height/r.height)};}
+    cv.addEventListener('mousedown',e=>{dr=true;const p=gp(e);cx.beginPath();cx.moveTo(p.x,p.y);});
+    cv.addEventListener('mousemove',e=>{if(!dr)return;const p=gp(e);cx.strokeStyle='#007AFF';cx.lineWidth=2.4;cx.lineCap='round';cx.lineTo(p.x,p.y);cx.stroke();});
+    window.addEventListener('mouseup',()=>dr=false);
+    cv.addEventListener('touchstart',e=>{dr=true;const p=gp(e);cx.beginPath();cx.moveTo(p.x,p.y);},{passive:false});
+    cv.addEventListener('touchmove',e=>{if(!dr)return;e.preventDefault();const p=gp(e);cx.strokeStyle='#007AFF';cx.lineWidth=2.4;cx.lineCap='round';cx.lineTo(p.x,p.y);cx.stroke();},{passive:false});
+    cv.addEventListener('touchend',()=>dr=false);
+    function clearCanvas(){cx.clearRect(0,0,cv.width,cv.height);}
+
+    // Steam-style 12 Achievements grounded in EdTech / Learning Science (4 Pillars x 3 Quests)
+    const steamBadges = [
+      // 1. Metacognition & Calibration
+      { id:'b1', cat:'meta', tag:'Baseline Assessment', title:'รู้ระดับตัวเอง', desc:'ทำ Diagnostic จบชุดแรกเพื่อสร้างแผนที่จุดแข็ง-จุดอ่อน', cur:1, max:1, rarity:'71.0%', bg:'#1E293B', ring:'#10B981', icon:'<path d="M16 28c0-7 5-12 12-13-1 7-5 12-12 13z" fill="#10B981"/><path d="M16 28c0-5-4-9-9-10 1 5 4 9 9 10z" fill="#34D399"/><path d="M13 31l4 4 9-9" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+      { id:'b2', cat:'meta', tag:'Confidence Calibration', title:'รู้จริงไม่เดาสุ่ม', desc:'ตอบถูกพร้อมเลือกความมั่นใจ 🎯 มั่นใจ ต่อเนื่อง 5 ข้อ', cur:5, max:5, rarity:'18.4%', bg:'#1E293B', ring:'#10B981', icon:'<polygon points="26,10 15,26 23,26 21,38 33,22 25,22" fill="#FBBF24"/>' },
+      { id:'b3', cat:'meta', tag:'Hypercorrection Effect', title:'นักล่าจุดพลาด', desc:'แก้โจทย์ที่เคย "มั่นใจแต่ผิด" จนจำได้แม่นในรอบทบทวน 5 ข้อ', cur:5, max:5, rarity:'11.6%', bg:'#1E293B', ring:'#EF4444', icon:'<circle cx="24" cy="24" r="13" fill="#EF4444"/><circle cx="24" cy="24" r="8" fill="#FFFBEB"/><circle cx="24" cy="24" r="3.5" fill="#EF4444"/><polygon points="33,11 24,23 28,23 25,29 36,16 31,16" fill="#FBBF24"/>' },
+
+      // 2. Spaced Repetition & Retrieval Practice
+      { id:'b4', cat:'srs', tag:'Retrieval Practice', title:'ดึงความจำครั้งแรก', desc:'ทบทวนคิว Flashcard / SRS ครบชุดแรกโดยคิดคำตอบก่อนพลิกดูเฉลย', cur:1, max:1, rarity:'49.2%', bg:'#3B82F6', ring:'#93C5FD', icon:'<polygon points="13,18 16,11 21,16" fill="#1E293B"/><polygon points="35,18 32,11 27,16" fill="#1E293B"/><circle cx="24" cy="25" r="10" fill="#FFFBEB"/><ellipse cx="24" cy="26" rx="6" ry="5" fill="#1E293B"/><circle cx="21" cy="25" r="1.5" fill="#60A5FA"/><circle cx="27" cy="25" r="1.5" fill="#60A5FA"/>' },
+      { id:'b5', cat:'srs', tag:'SM-2 Spacing Effect', title:'ทวนซ้ำตามจังหวะสมอง', desc:'เคลียร์คิวทบทวน SM-2 ก่อนลืม (Forgetting Curve) ครบ 5 วัน', cur:5, max:5, rarity:'16.8%', bg:'#1E293B', ring:'#F59E0B', icon:'<path d="M24 9c3 5 9 8 9 15a9 9 0 1 1-18 0c0-4 2-7 5-10 0 3 2 4 4 4 0-3 0-6 0-9z" fill="#EF4444"/><path d="M24 17c2 3 5 5 5 8a5 5 0 0 1-10 0c0-2 1-4 3-5 0 2 1 2 2 2v-5z" fill="#FBBF24"/>' },
+      { id:'b6', cat:'srs', tag:'Interleaved Practice', title:'ฝึกสลับหมวด', desc:'ทำชุดฝึกแบบผสมคละทุกหมวด (Interleaving) แทนการท่องทีละบท 3 ชุด', cur:2, max:3, rarity:'13.5%', bg:'#1E293B', ring:'#3B82F6', icon:'<polygon points="24,11 35,17 24,23 13,17" fill="#60A5FA"/><polygon points="13,17 24,23 24,35 13,29" fill="#3B82F6"/><polygon points="35,17 24,23 24,35 35,29" fill="#FFFBEB"/><path d="M15 31l7-6 4 3 7-7" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+
+      // 3. Mastery Learning & Evidence-Based
+      { id:'b7', cat:'mastery', tag:'Elaborative Interrogation', title:'อ้างอิงตัวบทกฎหมาย', desc:'กดเปิดดู "ตัวบทกฎหมาย" และเหตุผลตัวลวงในโหมด Drill ครบ 10 ข้อ', cur:4, max:10, rarity:'8.9%', bg:'#1E293B', ring:'#F59E0B', icon:'<path d="M24 12v22M16 17h16" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/><path d="M16 17l-4 9h8l-4-9zm16 0l-4 9h8l-4-9z" fill="#F59E0B"/><rect x="18" y="33" width="12" height="3" rx="1.5" fill="#FBBF24"/>' },
+      { id:'b8', cat:'mastery', tag:'Mastery Threshold', title:'ผ่านเกณฑ์ระดับชั้น', desc:'ทำคะแนนรายหมวดถึงเกณฑ์ ป.ตรี (60/50/60) หรือ ป.โท (65/50/60)', cur:1, max:1, rarity:'22.1%', bg:'#3B82F6', ring:'#93C5FD', icon:'<path d="M12 16a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H21l-6 5v-5h-1a4 4 0 0 1-4-4V16z" fill="#FFFBEB"/><polygon points="24,16 26,21 31,21 27,24 28,29 24,26 20,29 21,24 17,21 22,21" fill="#F59E0B"/>' },
+      { id:'b9', cat:'mastery', tag:'Targeted Remediation', title:'ปิดจุดบอดถาวร', desc:'ยกระดับหมวดที่อ่อนที่สุด (Weakest Cluster) ให้เพิ่มขึ้น +15%', cur:9, max:15, rarity:'7.4%', bg:'#1E293B', ring:'#10B981', icon:'<rect x="13" y="25" width="5" height="9" rx="1.5" fill="#64748B"/><rect x="21" y="20" width="5" height="14" rx="1.5" fill="#3B82F6"/><rect x="29" y="13" width="5" height="21" rx="1.5" fill="#10B981"/>' },
+
+      // 4. Transfer & Exam Pacing
+      { id:'b10', cat:'pacing', tag:'Cognitive Fluency', title:'คุมจังหวะไร้ Time-Trap', desc:'ทำชุดฝึก 20 ข้อโดยไม่มีข้อใดใช้เวลาติดหล่มเกินเกณฑ์', cur:14, max:20, rarity:'9.4%', bg:'#EF4444', ring:'#FCA5A5', icon:'<circle cx="24" cy="26" r="10" fill="#FFFBEB" stroke="#1E293B" stroke-width="2.5"/><path d="M24 26l4-5" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/><rect x="21" y="12" width="6" height="3" rx="1" fill="#1E293B"/>' },
+      { id:'b11', cat:'pacing', tag:'Near-Transfer Simulation', title:'พิชิตสนาม e-Exam', desc:'สอบจำลองจับเวลาจริงผ่านเกณฑ์ทั้ง 3 หมวดในครั้งเดียว', cur:0, max:1, rarity:'12.4%', bg:'#1E293B', ring:'#F59E0B', icon:'<path d="M16 14h16v8a8 8 0 0 1-16 0v-8z" fill="#FBBF24"/><rect x="22" y="30" width="4" height="5" fill="#F59E0B"/><rect x="18" y="34" width="12" height="3" rx="1.5" fill="#FBBF24"/>' },
+      { id:'b12', cat:'pacing', tag:'Full Learning Mastery', title:'ใบ ก.พ. 100% (Platinum)', desc:'ปลดล็อกตราพฤติกรรมการเรียนรู้ครบทั้ง 11 เควส', cur:6, max:11, rarity:'1.3%', bg:'#1E293B', ring:'#E2E8F0', icon:'<polygon points="13,31 15,17 21,23 24,14 27,23 33,17 35,31" fill="#E2E8F0"/><rect x="13" y="32" width="22" height="3" rx="1.5" fill="#94A3B8"/>' }
+    ];
+    let badgeCat = 'all', toastTimer = null;
+
+    function badgeSvg(b) {
+      return `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="${b.bg}" stroke="${b.ring}" stroke-width="3"/>${b.icon}</svg>`;
+    }
+
+    function renderBadges() {
+      const unlockedCount = steamBadges.filter(b => b.cur >= b.max).length;
+      const pct = Math.round((unlockedCount / steamBadges.length) * 100);
+      document.getElementById('steamSummarySub').textContent = `ปลดล็อกแล้ว ${unlockedCount} / ${steamBadges.length} ตรา (${pct}%) • อิงหลัก Learning Science • แตะตราที่ล็อกเพื่อจำลองปลดล็อก`;
+      document.getElementById('steamPctPill').textContent = `${pct}% Complete`;
+      document.getElementById('steamMasterBar').style.width = `${pct}%`;
+
+      const list = badgeCat === 'all' ? steamBadges : steamBadges.filter(b => b.cat === badgeCat);
+      document.getElementById('steamBadgeList').innerHTML = list.map(b => {
+        const unlocked = b.cur >= b.max;
+        const barPct = Math.min(100, Math.round((b.cur / b.max) * 100));
+        return `<div class="steam-row ${unlocked ? 'unlocked' : 'locked'}" onclick="clickBadge('${b.id}')">
+          <div class="steam-badge-wrap">
+            ${badgeSvg(b)}
+            ${unlocked ? '' : '<span class="steam-lock-dot">🔒</span>'}
+          </div>
+          <div class="steam-meta">
+            <div class="steam-title">
+              <span>${b.title}</span>
+              <span class="pill pill-action" style="font-size:10px;padding:1px 7px;">${b.tag}</span>
+              ${unlocked ? '<span class="pill pill-pass" style="font-size:10.5px;padding:1px 7px;">ปลดล็อกแล้ว</span>' : ''}
+            </div>
+            <div class="steam-desc">${b.desc}</div>
+            <div class="steam-prog-row">
+              <div class="steam-mini-bar"><div class="steam-mini-fill" style="width:${barPct}%"></div></div>
+              <span class="mono muted" style="font-size:11px;">${b.cur}/${b.max}</span>
+            </div>
+          </div>
+          <div class="steam-rarity">${b.rarity}<br/><span style="font-size:9.5px;">ของผู้สอบ</span></div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterBadges(cat, btn) {
+      badgeCat = cat;
+      document.querySelectorAll('#steamCats .steam-cat').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderBadges();
+    }
+
+    function showSteamToast(b) {
+      const el = document.getElementById('steamToast');
+      document.getElementById('steamToastIcon').innerHTML = badgeSvg(b);
+      document.getElementById('steamToastTitle').textContent = b.title;
+      document.getElementById('steamToastSub').textContent = `แตะเพื่อดูในคลังตรา • ${b.rarity} ของผู้สอบ`;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+    }
+
+    function clickBadge(id) {
+      const b = steamBadges.find(x => x.id === id);
+      if (!b) return;
+      if (b.cur < b.max) {
+        b.cur = b.max;
+        const plat = steamBadges.find(x => x.id === 'b12');
+        if (plat && b.id !== 'b12') plat.cur = Math.min(plat.max, steamBadges.filter(x => x.id !== 'b12' && x.cur >= x.max).length);
+        renderBadges();
+      }
+      showSteamToast(b);
+    }
+
+    function triggerSteamDemo() {
+      const target = steamBadges.find(b => b.cur < b.max) || steamBadges[3];
+      clickBadge(target.id);
+    }
+
+    renderToday();
+    renderBadges();
+  </script>
+</body>
+</html>

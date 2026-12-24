@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>268315607901-j5j8g602o1nu75cnvmla6k61q4vvq2bv.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.268315607901-j5j8g602o1nu75cnvmla6k61q4vvq2bv</string>
+	<key>API_KEY</key>
+	<string>AIzaSyALHGAhCwY04ZNOeW3AFQdB_b5DJA1Nplk</string>
+	<key>GCM_SENDER_ID</key>
+	<string>268315607901</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.baigorpor.app</string>
+	<key>PROJECT_ID</key>
+	<string>baigorpor</string>
+	<key>STORAGE_BUCKET</key>
+	<string>baigorpor.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:268315607901:ios:a2b2d33470e5d25aa11eb4</string>
+</dict>
+</plist>

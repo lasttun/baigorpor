@@ -1,0 +1,46 @@
+{
+    "id": "/",
+    "name": "Baigorpor • ใบ ก.พ.",
+    "short_name": "ใบ ก.พ.",
+    "start_url": ".",
+    "scope": ".",
+    "display": "standalone",
+    "display_override": ["standalone", "minimal-ui"],
+    "background_color": "#F7F9FC",
+    "theme_color": "#124EB2",
+    "description": "แอปเตรียมสอบ ก.พ. ภาค ก. (ป.ตรี / ป.โท) แบบ Active Learning & Spaced Repetition",
+    "orientation": "any",
+    "prefer_related_applications": false,
+    "related_applications": [
+        {
+            "platform": "webapp",
+            "url": "https://app.baigorpor.com/manifest.json"
+        }
+    ],
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

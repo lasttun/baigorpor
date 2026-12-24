@@ -1,0 +1,45 @@
+workflows:
+  ios-release:
+    name: Baigorpor iOS Release (TestFlight & App Store)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.baigorpor.app
+      vars:
+        BUNDLE_ID: "com.baigorpor.app"
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install Flutter dependencies
+        script: |
+          flutter pub get
+      - name: Run static analysis and tests
+        script: |
+          flutter analyze
+          flutter test
+      - name: Ensure CocoaPods dependencies
+        script: |
+          cd ios && pod install
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
+      - name: Build iOS IPA
+        script: |
+          flutter build ipa --release \
+            --dart-define=BETA_UNLOCK=false \
+            --build-number=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_CONNECT_APPLE_ID" || echo 0) + 1)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_drive.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false

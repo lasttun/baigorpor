@@ -1,0 +1,82 @@
+name: baigorpor
+description: "Baigorpor (ใบ ก.พ.) — แอปเตรียมสอบ ก.พ. ภาค ก."
+publish_to: none
+version: 2.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  audioplayers: ^6.8.1
+  cloud_firestore: ^7.2.0
+  cloud_functions: ^7.1.0
+  firebase_app_check: ^0.5.2
+  firebase_auth: ^7.1.0
+  firebase_core: ^5.2.0
+  fl_chart: ^1.3.2
+  flutter:
+    sdk: flutter
+  flutter_math_fork: ^0.7.4
+  http: ^1.6.0
+  image_picker: ^1.2.4
+  in_app_purchase: ^3.3.2
+  material_ui: ^1.1.0
+  path_provider: ^2.1.6
+  prepkit:
+    path: packages/prepkit
+  screenshot: ^3.0.0
+  share_plus: ^13.3.1
+  shared_preferences: ^2.3.0
+  url_launcher: ^6.3.3
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/
+    - assets/content/
+    - assets/sounds/
+  fonts:
+    - family: LINESeedLatin
+      fonts:
+        - asset: assets/fonts/LINESeedLatin-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/LINESeedLatin-Regular.ttf
+          weight: 500
+        - asset: assets/fonts/LINESeedLatin-Bold.ttf
+          weight: 600
+        - asset: assets/fonts/LINESeedLatin-Bold.ttf
+          weight: 700
+    - family: LINESeedSansTH
+      fonts:
+        - asset: assets/fonts/LINESeedSansTH-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/LINESeedSansTH-Regular.ttf
+          weight: 500
+        - asset: assets/fonts/LINESeedSansTH-Bold.ttf
+          weight: 600
+        - asset: assets/fonts/LINESeedSansTH-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/LINESeedSansTH-ExtraBold.ttf
+          weight: 800
+    - family: ChulabhornLikitText
+      fonts:
+        - asset: assets/fonts/ChulabhornLikitText-Light.ttf
+          weight: 300
+        - asset: assets/fonts/ChulabhornLikitText-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ChulabhornLikitText-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ChulabhornLikitText-Bold.ttf
+          weight: 700
+    - family: ChulabhornLikitDisplay
+      fonts:
+        - asset: assets/fonts/ChulabhornLikitDisplay-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ChulabhornLikitDisplay-Medium.ttf
+          weight: 700

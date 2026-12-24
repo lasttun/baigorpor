@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Baigorpor • น้องวิเชียรมาศ — 5 World-Class Logo & Mascot Styles</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#13294B; --blue:#0A84FF; --gold:#D97706; --pass:#248A3D;
+    --bg:#F2F2F7; --card:#FFFFFF; --ink:#111827; --muted:#636366; --line:rgba(60,60,67,.14);
+    --sans:"IBM Plex Sans Thai",-apple-system,system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  header{background:var(--navy);color:#fff;padding:34px 20px;text-align:center}
+  header h1{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}
+  header p{margin:0;opacity:.85;font-size:14.5px}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 56px}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(10,132,255,.12);color:var(--blue)}
+  .pill.gold{background:rgba(217,119,6,.15);color:var(--gold)}
+  .pill.ok{background:rgba(36,138,61,.14);color:var(--pass)}
+  .grid-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  @media(max-width:980px){.grid-5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:720px){.grid-5,.grid-2{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .style-card{cursor:pointer;border:2px solid transparent;transition:all .15s;display:flex;flex-direction:column;gap:10px}
+  .style-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.09)}
+  .style-card.active{border-color:var(--blue);background:#F8FBFF}
+  .squircle{border-radius:22.5%;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.18);aspect-ratio:1/1;width:100%;background:#13294B}
+  .squircle img,.circ img{width:100%;height:100%;object-fit:cover;display:block}
+  .circ{border-radius:50%;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.18);aspect-ratio:1/1}
+  .mono{font-family:var(--mono)}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* Inspector + iPhone Home Screen Simulation */
+  .iphone-wall{
+    background:linear-gradient(155deg,#1E3A8A 0%,#0F172A 55%,#1E1B4B 100%);
+    border-radius:30px;padding:24px 20px;color:#fff;max-width:360px;margin:auto;
+    box-shadow:0 18px 40px rgba(0,0,0,.3);border:6px solid #1C1C1E;
+  }
+  .iphone-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px;text-align:center;font-size:11px}
+  .app-tile{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .app-icon-sm{width:60px;height:60px;border-radius:22.5%;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  .dummy-icon{width:60px;height:60px;border-radius:22.5%;display:grid;place-items:center;font-weight:700;font-size:20px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+  .lockup{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="pill gold" style="background:rgba(251,191,36,.2);color:#FDE68A;margin-bottom:8px;">Baigorpor • ใบ ก.พ. Brand Exploration</span>
+  <h1>น้องวิเชียรมาศ — 5 สไตล์โลโก้ &amp; มาสคอตระดับโลก</h1>
+  <p>คลิกเลือกสไตล์ใดก็ได้ด้านล่างเพื่อทดสอบการวางบนหน้าจอ iPhone จริง, Android, Header แอป และใบรับรอง ก.พ.</p>
+</header>
+
+<div class="wrap">
+  <!-- 5 Styles Grid -->
+  <div class="grid-5" id="stylesGrid"></div>
+
+  <!-- Deep Inspector -->
+  <div class="grid-2" style="margin-top:22px;align-items:start;">
+    <div class="card" id="inspectorCard"></div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong>ทดสอบจริงบน iPhone Home Screen (60pt)</strong>
+        <span class="pill">เทียบกับแอปอื่นบนจอ</span>
+      </div>
+      <div class="iphone-wall">
+        <div class="mono" style="text-align:center;font-size:12px;opacity:.75;margin-bottom:16px;">09:41 • iOS Home Preview</div>
+        <div class="iphone-grid">
+          <div class="app-tile"><div class="app-icon-sm"><img id="iphonePreviewImg" src="" alt="" style="width:100%;height:100%;object-fit:cover"/></div><span>ใบ ก.พ.</span></div>
+          <div class="app-tile"><div class="dummy-icon" style="background:#34C759;">N</div><span>Notes</span></div>
+          <div class="app-tile"><div class="dummy-icon" style="background:#FF9500;">B</div><span>Books</span></div>
+          <div class="app-tile"><div class="dummy-icon" style="background:#007AFF;">C</div><span>Calendar</span></div>
+          <div class="app-tile"><div class="dummy-icon" style="background:#5856D6;">D</div><span>Dict</span></div>
+          <div class="app-tile"><div class="dummy-icon" style="background:#FF2D55;">M</div><span>Music</span></div>
+          <div class="app-tile"><div class="dummy-icon" style="background:#AF52DE;">P</div><span>Podcasts</span></div>
+          <div class="app-tile"><div class="dummy-icon" style="background:#3A3A3C;">⚙</div><span>Settings</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommendation Combo -->
+  <div class="card" style="margin-top:18px;">
+    <h3 style="margin:0 0 8px;">คำแนะนำระดับ Brand Director: ใช้คู่กันแบบ "Hybrid System" ดีที่สุด!</h3>
+    <p class="muted" style="margin:0;">แบรนด์ระดับโลกไม่ได้ใช้สไตล์เดียวกับทุกจุดในแอป คุณสามารถจับคู่ 3 สไตล์นี้ร่วมกันได้อย่างลงตัว:</p>
+    <ul style="margin:8px 0 0;padding-left:20px;font-size:14px;">
+      <li><strong>App Icon (บน Store &amp; หน้าโฮมมือถือ):</strong> ใช้ <b>แบบที่ 1 (3D Tactile Clay)</b> หรือ <b>แบบที่ 5 (Frosted Glass)</b> หรือ <b>แบบที่ 2 (Bold Geometric)</b> เพราะดึงดูดสายตาและโดดเด่นมากใน App Store</li>
+      <li><strong>ตัวมาสคอตในแอป / หน้าว่าง / คู่มือติว / สติกเกอร์:</strong> ใช้ <b>แบบที่ 3 (Editorial Ink)</b> หรือ <b>แบบที่ 2 (Bold Geometric)</b> เพราะแสดงอารมณ์ (ดีใจ/ง่วง/ถือดินสอ/ใส่แว่น) ได้ไว โหลดเบา และเข้ากับตัวหนังสือภาษาไทยบนการ์ดสีขาวที่สุด</li>
+      <li><strong>ตราประทับบน "ใบรับรองผ่าน ก.พ. จำลอง" และหน้าแรกทางการ:</strong> ใช้ <b>แบบที่ 4 (Golden-Ratio Monogram)</b> ให้ความรู้สึกขลัง ภูมิฐาน สมศักดิ์ศรีว่าที่ข้าราชการ</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const STYLES = [
+  {
+    id: 1,
+    img: 'styles/style1_3d_clay.jpg',
+    name: '1. 3D Tactile Clay',
+    ref: 'สไตล์ Apple / Pixar / Airbnb',
+    badge: 'น่ารัก & น่าสัมผัสสุด',
+    badgeClass: 'ok',
+    desc: 'งานปั้น 3D ผิวด้านนุ่มตา แสงริมไลต์ละมุน ตาสีฟ้าไพลินใสมีมิติ เห็นแล้วอยากกดเปิดแอปทันที',
+    bestFor: 'App Icon หลักบน iOS / Android, หน้าต้อนรับ Onboarding'
+  },
+  {
+    id: 2,
+    img: 'styles/style2_bold_geometric.jpg',
+    name: '2. Bold Geometric Flat',
+    ref: 'สไตล์ Duolingo / Headspace',
+    badge: 'จำง่าย & ย่อเล็กชัดสุด',
+    badgeClass: 'ok',
+    desc: 'รูปทรงเรขาคณิตคมชัด สีตัดกันขาด ไม่มีเส้นขอบกวนตา ย่อเหลือ 16px ก็ยังเห็นหน้าแมววิเชียรมาศชัดแจ๋ว',
+    bestFor: 'App Icon + ระบบ Animation 5 ระดับในแอป + Web Favicon'
+  },
+  {
+    id: 3,
+    img: 'styles/style3_editorial_ink.jpg',
+    name: '3. Editorial Ink & Paper',
+    ref: 'สไตล์ Notion / Monocle / ญี่ปุ่น',
+    badge: 'สายติว & วิชาการน่ารัก',
+    badgeClass: 'gold',
+    desc: 'ลายเส้นหมึกกรมท่าบนกระดาษครีม ใส่แว่นถือดินสอพร้อมตรา ✓ สื่อความเป็นแอปอ่านหนังสือเตรียมสอบได้อย่างมีรสนิยม',
+    bestFor: 'ภาพประกอบในแอป, Empty State, สติกเกอร์, ชีทสรุป'
+  },
+  {
+    id: 4,
+    img: 'styles/style4_golden_monogram.jpg',
+    name: '4. Golden Civic Monogram',
+    ref: 'สไตล์ Luxury Emblem / Swiss Grid',
+    badge: 'ภูมิฐาน & สมศักดิ์ศรีราชการ',
+    badgeClass: 'gold',
+    desc: 'เส้นสาย Golden Ratio ผสานช่อชัยพฤกษ์ทอง + ตราเครื่องหมายถูก + หน้ากากวิเชียรมาศ ดูน่าเชื่อถือระดับสถาบัน',
+    bestFor: 'ตราประทับใบรับรองจำลอง ภาค ก., โหมดหรู, Merchandise'
+  },
+  {
+    id: 5,
+    img: 'styles/style5_frosted_glass.jpg',
+    name: '5. iOS Frosted Glass',
+    ref: 'สไตล์ iOS 18+ / macOS Flagship',
+    badge: 'ล้ำสมัย & Apple Native',
+    badgeClass: '',
+    desc: 'กระจกฝ้าโปร่งแสงซ้อนมิติบนพื้นกรมท่า พร้อมดวงตาไพลินและใบทองเรืองแสง เข้ากับ Layout Apple HIG แบบไร้รอยต่อ',
+    bestFor: 'App Icon สำหรับสาย Apple / Tech-forward'
+  }
+];
+
+let selected = 1;
+
+function render() {
+  document.getElementById('stylesGrid').innerHTML = STYLES.map(s => `
+    <div class="card style-card ${s.id===selected?'active':''}" onclick="pick(${s.id})">
+      <div class="squircle"><img src="${s.img}" alt="${s.name}"/></div>
+      <div>
+        <span class="pill ${s.badgeClass}">${s.badge}</span>
+        <div style="font-weight:700;font-size:15px;margin-top:6px;">${s.name}</div>
+        <div class="muted" style="font-size:12px;">${s.ref}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const cur = STYLES.find(x => x.id === selected);
+  document.getElementById('iphonePreviewImg').src = cur.img;
+  document.getElementById('inspectorCard').innerHTML = `
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+      <div class="squircle" style="width:110px;flex-shrink:0;"><img src="${cur.img}" alt=""/></div>
+      <div style="flex:1;min-width:200px;">
+        <span class="pill ${cur.badgeClass}">${cur.ref}</span>
+        <h2 style="margin:6px 0 4px;font-size:20px;">${cur.name}</h2>
+        <p class="muted" style="margin:0;">${cur.desc}</p>
+      </div>
+    </div>
+    <div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13.5px;margin-bottom:14px;">
+      <strong>เหมาะที่สุดสำหรับ:</strong> ${cur.bestFor}
+    </div>
+    <div style="display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:16px;">
+      <div style="text-align:center;"><div class="squircle" style="width:72px;"><img src="${cur.img}"/></div><div class="mono muted" style="font-size:11px;margin-top:4px;">iOS 180px</div></div>
+      <div style="text-align:center;"><div class="circ" style="width:72px;"><img src="${cur.img}"/></div><div class="mono muted" style="font-size:11px;margin-top:4px;">Android Circle</div></div>
+      <div style="text-align:center;"><div class="squircle" style="width:40px;"><img src="${cur.img}"/></div><div class="mono muted" style="font-size:11px;margin-top:4px;">40px</div></div>
+      <div style="text-align:center;"><div class="squircle" style="width:24px;"><img src="${cur.img}"/></div><div class="mono muted" style="font-size:11px;margin-top:4px;">24px</div></div>
+    </div>
+    <div class="lockup" style="background:#13294B;color:#fff;">
+      <div class="squircle" style="width:48px;flex-shrink:0;"><img src="${cur.img}"/></div>
+      <div><div style="font-weight:700;font-size:18px;">Baigorpor <span style="color:#FBBF24;">• ใบ ก.พ.</span></div><div style="font-size:12px;opacity:.8;">เพื่อคนอยากเป็นข้าราชการไทย</div></div>
+    </div>
+  `;
+}
+
+function pick(id) { selected = id; render(); }
+render();
+</script>
+</body>
+</html>

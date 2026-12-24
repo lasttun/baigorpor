@@ -1,0 +1,230 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid} (must match authenticated request.auth.uid)
+    // Fields:
+    //   - id: string (required, immutable, must equal uid, 1..128 chars)
+    //   - displayName: string (required, 1..80 chars)
+    //   - email: string (required, 0..160 chars)
+    //   - provider: string (required, enum: ['guest', 'email', 'google', 'apple'])
+    //   - createdAt: string (required, immutable, 1..40 chars)
+    //   - updatedAt: timestamp or string (optional, if string 1..40 chars)
+    //
+    // Subcollection: users/{uid}/progress
+    // Document ID: {docId} matching attempts shard ('attempts', 'attempts_YYYY_MM',
+    //              'attempts_YYYY_MM_pN') or in ['results', 'srs_cards', 'prefs', 'telemetry']
+    // Fields for 'attempts*' / 'results':
+    //   - items: list (optional if data is present, max 5000 items)
+    //   - data: map (optional if items is present, max 5000 keys)
+    //   - updatedAt: string or timestamp (required, if string 1..40 chars)
+    // Fields for 'srs_cards' / 'prefs' / 'telemetry':
+    //   - data: map (required, max 5000 keys)
+    //   - updatedAt: string or timestamp (required, if string 1..40 chars)
+    //
+    // Subcollection: users/{uid}/billing
+    // Document ID: {docId} (server-authoritative paid entitlements)
+    // Access: Owner read-only; all client writes denied (Admin SDK / Cloud Functions only)
+    //
+    // Subcollection: users/{uid}/guarantee_claims
+    // Document ID: {claimId} (server-authoritative guarantee extension claims)
+    // Access: Owner read-only; all client writes denied (Admin SDK / Cloud Functions only)
+    //
+    // Collection: meta
+    // Document ID: {docId} (e.g. 'achievement_rarity' aggregate cohort stats)
+    // Access: Authenticated read-only; all client writes denied (Cloud Functions only)
+    //
+    // Collection: admins
+    // Document ID: {uid} (admin privilege record; active?: bool)
+    // Access: Owner read-only so authenticated users can check their own admin status
+    //         without enumerating or reading other admins; all client writes denied
+    //
+    // Collection: error_reports
+    // Document ID: {reportId} (contains reporter uid, userEmail, displayName, details)
+    // Access: All client reads and writes denied (Cloud Functions Admin SDK only for
+    //         rate-limiting, audit logging, and strict PII isolation)
+    //
+    // Collection: redeem_codes
+    // Document ID: {code} (server-side voucher definitions & remaining uses)
+    // Access: All client reads and writes denied (Cloud Functions Admin SDK only)
+    //
+    // Collection: system_logs
+    // Document ID: {logId} (audit & operational telemetry logs)
+    // Access: All client reads and writes denied (Cloud Functions Admin SDK only)
+    //
+    // Collection: stripe_processed_sessions
+    // Document ID: {sessionId} (Stripe checkout idempotency ledger)
+    // Access: All client reads and writes denied (Cloud Functions Admin SDK only)
+    //
+    // Collection: stripe_revocation_events
+    // Document ID: {eventId} (Stripe refund/dispute revocation idempotency ledger)
+    // Access: All client reads and writes denied (Cloud Functions Admin SDK only)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringValue(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidTimestampOrString(val) {
+      return val is timestamp || validStringValue(val, 1, 40);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserProfile(data, uid) {
+      return hasOnlyAllowedFields(['id', 'displayName', 'email', 'provider', 'createdAt', 'updatedAt']) &&
+             hasRequiredFields(['id', 'displayName', 'email', 'provider', 'createdAt']) &&
+             validStringValue(data.id, 1, 128) &&
+             data.id == uid &&
+             validStringValue(data.displayName, 1, 80) &&
+             validStringValue(data.email, 0, 160) &&
+             data.provider in ['guest', 'email', 'google', 'apple'] &&
+             validStringValue(data.createdAt, 1, 40) &&
+             (!('updatedAt' in data) || isValidTimestampOrString(data.updatedAt));
+    }
+
+    function isAttemptsProgressDocId(docId) {
+      return docId.matches('^attempts(_[0-9]{4}_(0[1-9]|1[0-2])(_p[1-9][0-9]?)?)?$');
+    }
+
+    function isValidProgressDocId(docId) {
+      return isAttemptsProgressDocId(docId) ||
+             docId in ['results', 'srs_cards', 'prefs', 'telemetry'];
+    }
+
+    function isValidListProgressDoc(data) {
+      return hasOnlyAllowedFields(['items', 'data', 'updatedAt']) &&
+             hasRequiredFields(['updatedAt']) &&
+             isValidTimestampOrString(data.updatedAt) &&
+             (('items' in data) || ('data' in data)) &&
+             (!('items' in data) || (data.items is list && data.items.size() <= 5000)) &&
+             (!('data' in data) || (data.data is map && data.data.size() <= 5000));
+    }
+
+    function isValidMapProgressDoc(data) {
+      return hasOnlyAllowedFields(['data', 'updatedAt']) &&
+             hasRequiredFields(['data', 'updatedAt']) &&
+             isValidTimestampOrString(data.updatedAt) &&
+             data.data is map &&
+             data.data.size() <= 5000;
+    }
+
+    function isValidProgressDoc(docId, data) {
+      return ((isAttemptsProgressDocId(docId) || docId == 'results') && isValidListProgressDoc(data)) ||
+             (docId in ['srs_cards', 'prefs', 'telemetry'] && isValidMapProgressDoc(data));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserProfile(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+                       isValidUserProfile(request.resource.data, uid) &&
+                       areImmutableFieldsUnchanged(['id', 'createdAt']);
+      allow delete: if isOwner(uid);
+
+      match /progress/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) &&
+                                 isValidProgressDocId(docId) &&
+                                 isValidProgressDoc(docId, request.resource.data);
+      }
+
+      match /billing/{docId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
+      match /guarantee_claims/{claimId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+    }
+
+    match /meta/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // Admin privilege records: an authenticated user may read only their own
+    // admins/{uid} doc to check admin status; enumeration/reading others and
+    // all client writes are strictly denied.
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // Error / support reports: all submissions and admin inbox reads/updates
+    // are executed server-side via Cloud Functions Admin SDK for rate-limiting,
+    // audit logging, and strict PII isolation.
+    match /error_reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    // Server-only collections (Admin SDK / Cloud Functions only):
+    // - redeem_codes: voucher code inventory & remaining redemptions
+    // - system_logs: operational & security audit logs
+    // - stripe_processed_sessions: Stripe fulfillment idempotency ledger
+    // - stripe_revocation_events: Stripe refund/dispute revocation ledger
+    match /redeem_codes/{code} {
+      allow read, write: if false;
+    }
+
+    match /system_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    match /stripe_processed_sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /stripe_revocation_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /apple_processed_transactions/{txId} {
+      allow read, write: if false;
+    }
+
+    // Default deny-all for any other path
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

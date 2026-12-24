@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Baigorpor – App icon (น้องใบ)</title>
+  <rect width="1024" height="1024" fill="#13294B"/>
+  <!-- soft inner glow -->
+  <circle cx="512" cy="540" r="400" fill="#1B3A6B" opacity="0.55"/>
+  <g transform="translate(112 112) scale(6.67)">
+    <!-- body -->
+    <path d="M60 12 C94 20 110 52 102 80 C96 102 76 114 60 114 C42 114 22 102 18 78 C14 50 28 22 60 12 Z" fill="#34C759"/>
+    <ellipse cx="40" cy="46" rx="9" ry="15" transform="rotate(-25 40 46)" fill="#FFFFFF" opacity="0.28"/>
+    <!-- sprout: curl + leaf -->
+    <path d="M60 16 C60 8 70 3 76 9 C81 15 74 21 68 17" fill="none" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/>
+    <path d="M60 16 C52 8 46 12 48 18 C54 20 58 18 60 16 Z" fill="#FBBF24"/>
+    <!-- face -->
+    <circle cx="46" cy="64" r="6" fill="#13294B"/>
+    <circle cx="74" cy="64" r="6" fill="#13294B"/>
+    <circle cx="48" cy="62" r="2" fill="#FFFFFF"/>
+    <circle cx="76" cy="62" r="2" fill="#FFFFFF"/>
+    <ellipse cx="35" cy="77" rx="6" ry="4" fill="#FF8FA3" opacity="0.65"/>
+    <ellipse cx="85" cy="77" rx="6" ry="4" fill="#FF8FA3" opacity="0.65"/>
+    <path d="M52 76 Q60 85 68 76" fill="none" stroke="#13294B" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <!-- pass badge -->
+  <circle cx="770" cy="770" r="118" fill="#0A84FF" stroke="#13294B" stroke-width="26"/>
+  <path d="M716 772 L752 808 L826 730" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
