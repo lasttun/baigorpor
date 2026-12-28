@@ -154,11 +154,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('คลังฝึก & สอบ'), findsOneWidget);
 
-    // Verify Thai Pop-up Flashcard deck opens directly from Hub, flips, and rates cleanly
+    // Verify Thai Pop-up Flashcard deck opens directly from Hub, flips, rates,
+    // and genuinely advances card-by-card even while AppState.notifyListeners() fires.
     await tester.ensureVisible(find.text('แฟลชการ์ดทบทวนความจำ'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('แฟลชการ์ดทบทวนความจำ'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('แฟลชการ์ด 1 / '), findsOneWidget);
     expect(find.text('พลิกดูหลักจำที่ถูก'), findsOneWidget);
     await tester.tap(find.text('พลิกดูหลักจำที่ถูก'));
     await tester.pumpAndSettle();
@@ -166,6 +168,18 @@ void main() {
     expect(find.text('จำได้'), findsOneWidget);
     await tester.tap(find.text('จำได้'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('แฟลชการ์ด 2 / '), findsOneWidget);
+    await tester.tap(find.text('พลิกดูหลักจำที่ถูก'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ลืมเลย'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('แฟลชการ์ด 3 / '), findsOneWidget);
+    await tester.tap(find.byTooltip('ใบถัดไป'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('แฟลชการ์ด 4 / '), findsOneWidget);
+    await tester.tap(find.byTooltip('ใบก่อนหน้า'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('แฟลชการ์ด 3 / '), findsOneWidget);
     await tester.tap(find.byTooltip('ปิด').last);
     await tester.pumpAndSettle();
     while (state.pendingToasts.isNotEmpty) {

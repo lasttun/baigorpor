@@ -21,10 +21,26 @@ Future<void> showFlashcardPopup(
 
   List<Misconception> resolveCards() {
     if (preferredCardIds != null && preferredCardIds.isNotEmpty) {
-      final matched = [
-        for (final id in preferredCardIds)
-          if (allMis[id] case final Misconception card) card,
-      ];
+      final matched = <Misconception>[];
+      final seen = <String>{};
+      for (final id in preferredCardIds) {
+        final card = allMis[id];
+        if (card != null && seen.add(card.id)) matched.add(card);
+      }
+      // If a drill only triggered 1-2 unique misconception IDs, pad with related
+      // cards from the same category so learners can continue reviewing smoothly.
+      if (matched.length < 5 && preferredCategory != null && preferredCategory.isNotEmpty) {
+        for (final item in state.content.items) {
+          if (item.category != preferredCategory) continue;
+          for (final id in item.misconceptions.values) {
+            final card = allMis[id];
+            if (card != null && seen.add(card.id)) {
+              matched.add(card);
+              if (matched.length >= 10) return matched;
+            }
+          }
+        }
+      }
       if (matched.isNotEmpty) return matched;
     }
     if (preferredCategory != null && preferredCategory.isNotEmpty) {
@@ -74,46 +90,88 @@ class _FlashcardDialog extends StatefulWidget {
 }
 
 class _FlashcardDialogState extends State<_FlashcardDialog> {
+  late List<Misconception> _cards;
   int _index = 0;
   bool _flipped = false;
   late bool _completed;
+  bool _busyTap = false;
 
   @override
   void initState() {
     super.initState();
-    _completed = widget.cards.isEmpty;
+    _cards = List<Misconception>.of(widget.cards);
+    _completed = _cards.isEmpty;
+  }
+
+  void _toggleFlip() {
+    if (_completed || _cards.isEmpty) return;
+    setState(() => _flipped = !_flipped);
+  }
+
+  void _goTo(int nextIndex) {
+    if (_cards.isEmpty) return;
+    if (nextIndex < 0) return;
+    setState(() {
+      _flipped = false;
+      if (nextIndex >= _cards.length) {
+        _completed = true;
+      } else {
+        _completed = false;
+        _index = nextIndex;
+      }
+    });
   }
 
   void _rate(Recall recall) {
-    final current = widget.cards[_index];
-    final cardId = current.id;
+    if (_busyTap || _completed || _cards.isEmpty) return;
+    _busyTap = true;
+    final cardId = _cards[_index].id;
     setState(() {
       _flipped = false;
-      if (_index + 1 < widget.cards.length) {
+      if (_index + 1 < _cards.length) {
         _index++;
       } else {
         _completed = true;
       }
     });
-    unawaited(widget.state.rateSrsCard(cardId, recall));
+    // Allow rapid sequential ratings immediately after UI updates.
+    _busyTap = false;
+    unawaited(widget.state.rateSrsCard(cardId, recall).catchError((Object _) {}));
+  }
+
+  void _loadNextBatch() {
+    final seen = _cards.map((c) => c.id).toSet();
+    final session = widget.state.deck.session(DateTime.now(), newLimit: 10);
+    final fresh = session.where((c) => !seen.contains(c.id)).toList(growable: false);
+    final nextDeck = fresh.isNotEmpty ? fresh : session;
+    if (nextDeck.isEmpty) {
+      Navigator.pop(context);
+      return;
+    }
+    setState(() {
+      _cards = nextDeck;
+      _index = 0;
+      _flipped = false;
+      _completed = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final k = PrepTokens.of(context);
     final t = Theme.of(context).textTheme;
-    final cards = widget.cards;
+    final cards = _cards;
     final current = !_completed && cards.isNotEmpty ? cards[_index] : null;
     final progress = cards.isEmpty ? 1.0 : ((_completed ? cards.length : _index + 1) / cards.length);
     final resolvedContextLabel = widget.contextLabel;
 
     return Dialog(
       backgroundColor: k.surface,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -133,6 +191,20 @@ class _FlashcardDialogState extends State<_FlashcardDialog> {
                     ),
                   ),
                   const Spacer(),
+                  if (!_completed && cards.length > 1) ...[
+                    IconButton(
+                      tooltip: 'ใบก่อนหน้า',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _index > 0 ? () => _goTo(_index - 1) : null,
+                      icon: const Icon(Icons.chevron_left_rounded),
+                    ),
+                    IconButton(
+                      tooltip: 'ใบถัดไป',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _goTo(_index + 1),
+                      icon: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  ],
                   IconButton(
                     tooltip: 'ปิด',
                     visualDensity: VisualDensity.compact,
@@ -161,6 +233,7 @@ class _FlashcardDialogState extends State<_FlashcardDialog> {
               const SizedBox(height: 16),
               if (_completed || current == null) ...[
                 PrepCard(
+                  elevated: false,
                   color: k.ground,
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
                   child: Column(
@@ -178,67 +251,88 @@ class _FlashcardDialogState extends State<_FlashcardDialog> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('เสร็จสิ้น'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _loadNextBatch,
+                        child: const Text('ทบทวนชุดถัดไป'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('เสร็จสิ้น'),
+                      ),
+                    ),
+                  ],
                 ),
               ] else ...[
-                GestureDetector(
-                  onTap: _flipped ? null : () => setState(() => _flipped = true),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    child: Container(
+                Material(
+                  color: _flipped ? k.ground : k.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: _toggleFlip,
+                    child: KeyedSubtree(
                       key: ValueKey('${current.id}_$_flipped'),
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: _flipped ? k.ground : k.surface,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: _flipped ? k.pass.withValues(alpha: 0.45) : k.line,
-                          width: 1.4,
+                      child: Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: _flipped ? k.pass.withValues(alpha: 0.45) : k.line,
+                            width: 1.4,
+                          ),
                         ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(current.title, style: t.labelMedium?.copyWith(color: k.inkMuted)),
-                          const SizedBox(height: 8),
-                          if (!_flipped) ...[
-                            Text(
-                              'ความเข้าใจผิดที่พบบ่อย:',
-                              style: t.labelMedium?.copyWith(color: k.miss),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '"${current.belief}"',
-                              style: t.titleMedium?.copyWith(height: 1.5),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'ลองนึกหลักที่ถูกต้องในใจก่อน แล้วแตะการ์ดหรือกดดูเฉลย',
-                              style: t.bodySmall,
-                            ),
-                          ] else ...[
-                            const Align(
-                              alignment: Alignment.centerLeft,
-                              child: StatusPill('หลักที่ถูกต้อง', tone: Tone.pass),
-                            ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(current.title, style: t.labelMedium?.copyWith(color: k.inkMuted)),
                             const SizedBox(height: 8),
-                            Text(current.correctRule, style: t.titleSmall?.copyWith(height: 1.5)),
-                            if (current.fix.isNotEmpty) ...[
-                              const SizedBox(height: 10),
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: k.surface,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: k.line),
+                            if (!_flipped) ...[
+                              Text(
+                                'ความเข้าใจผิดที่พบบ่อย:',
+                                style: t.labelMedium?.copyWith(color: k.miss),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '"${current.belief}"',
+                                style: t.titleMedium?.copyWith(height: 1.5),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'ลองนึกหลักที่ถูกต้องในใจก่อน แล้วแตะการ์ดหรือกดดูเฉลย',
+                                style: t.bodySmall,
+                              ),
+                            ] else ...[
+                              const Align(
+                                alignment: Alignment.centerLeft,
+                                child: StatusPill('หลักที่ถูกต้อง', tone: Tone.pass),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(current.correctRule, style: t.titleSmall?.copyWith(height: 1.5)),
+                              if (current.fix.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: k.surface,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: k.line),
+                                  ),
+                                  child: Text('ทริคจำแม่น: ${current.fix}', style: t.bodySmall?.copyWith(height: 1.45)),
                                 ),
-                                child: Text('ทริคจำแม่น: ${current.fix}', style: t.bodySmall?.copyWith(height: 1.45)),
+                              ],
+                              const SizedBox(height: 8),
+                              Text(
+                                'แตะที่การ์ดเพื่อกลับไปดูด้านคำถาม',
+                                style: t.labelSmall?.copyWith(color: k.inkMuted),
                               ),
                             ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -246,7 +340,7 @@ class _FlashcardDialogState extends State<_FlashcardDialog> {
                 const SizedBox(height: 14),
                 if (!_flipped)
                   FilledButton.icon(
-                    onPressed: () => setState(() => _flipped = true),
+                    onPressed: _toggleFlip,
                     icon: const Icon(Icons.flip_rounded, size: 18),
                     label: const Text('พลิกดูหลักจำที่ถูก'),
                   )
@@ -271,10 +365,18 @@ class _FlashcardDialogState extends State<_FlashcardDialog> {
                             style: FilledButton.styleFrom(
                               backgroundColor: bg,
                               foregroundColor: fg,
+                              minimumSize: const Size(0, 42),
                               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
                             ),
                             onPressed: () => _rate(recall),
-                            child: Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                              ),
+                            ),
                           ),
                         ),
                       ],
