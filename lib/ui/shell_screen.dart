@@ -233,17 +233,19 @@ class _ShellScreenState extends State<ShellScreen> {
                             border: Border(bottom: BorderSide(color: k.line)),
                           ),
                           child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             if (!wide)
                               Flexible(
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     ClipRRect(
                                       borderRadius: BorderRadius.circular(8),
                                       child: Image.asset(Brand.logoBadgeAsset, width: 28, height: 28, fit: BoxFit.cover),
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: 8),
                                     Flexible(
                                       child: Text(
                                         Brand.thaiName,
@@ -256,7 +258,6 @@ class _ShellScreenState extends State<ShellScreen> {
                               )
                             else
                               const SizedBox.shrink(),
-                            const SizedBox(width: 6),
                             const Spacer(),
                             Tooltip(
                               message: flameLit
@@ -268,46 +269,57 @@ class _ShellScreenState extends State<ShellScreen> {
                               ),
                             ),
                             if (wide) ...[
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 8),
                               TextButton(
                                 onPressed: () => showOnboardingSheet(context, state),
                                 child: const Text('ตั้งเป้าหมาย'),
                               ),
                             ],
-                            if (!state.hasExamPass) ...[
-                              const SizedBox(width: 6),
-                              Tooltip(
-                                message: 'ดูแพ็กเกจ Baigorpor Pass',
-                                child: InkWell(
-                                  onTap: () => showPaywallSheet(context, state: state),
-                                  borderRadius: BorderRadius.circular(999),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: k.stampTint,
-                                      borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(color: k.stamp.withValues(alpha: 0.45)),
+                            const SizedBox(width: 8),
+                            Tooltip(
+                              message: state.hasExamPass ? 'สถานะบัญชี Baigorpor Pass' : 'ดูแพ็กเกจ Baigorpor Pass',
+                              child: InkWell(
+                                onTap: () => state.hasExamPass
+                                    ? Navigator.of(context).push(
+                                        MaterialPageRoute(builder: (_) => ProfileScreen(state: state)),
+                                      )
+                                    : showPaywallSheet(context, state: state),
+                                borderRadius: BorderRadius.circular(999),
+                                child: Container(
+                                  height: 30,
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: state.hasExamPass ? k.passTint : k.stampTint,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: (state.hasExamPass ? k.pass : k.stamp).withValues(alpha: 0.45),
                                     ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.workspace_premium_outlined, size: 14, color: k.stamp),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'Pass',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w700,
-                                            color: k.stamp,
-                                          ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        state.hasExamPass
+                                            ? Icons.verified_outlined
+                                            : Icons.workspace_premium_outlined,
+                                        size: 14,
+                                        color: state.hasExamPass ? k.pass : k.stamp,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'Pass',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: state.hasExamPass ? k.pass : k.stamp,
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
-                            ],
-                            const SizedBox(width: 6),
+                            ),
+                            const SizedBox(width: 8),
                             Tooltip(
                               message: 'โปรไฟล์และบัญชี',
                               child: InkWell(

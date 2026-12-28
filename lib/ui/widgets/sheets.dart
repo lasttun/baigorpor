@@ -259,30 +259,66 @@ Future<void> showPaywallSheet(
             if (ctx.mounted) setModalState(() {});
           }).catchError((_) {});
         }
-        return Padding(
-        padding: EdgeInsets.fromLTRB(20, 14, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
-        child: SingleChildScrollView(
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.88),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(child: Container(width: 38, height: 5, decoration: BoxDecoration(color: k.sunken, borderRadius: BorderRadius.circular(99)))),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text('ปลดล็อก Baigorpor Pass', style: t.titleLarge),
-                  if (Brand.betaUnlockAll) const StatusPill('Beta: เปิดฟรีทุกฟีเจอร์', tone: Tone.pass),
-                ],
+              // Sticky header stays outside SingleChildScrollView so dragging
+              // or tapping close (×) always dismisses effortlessly on iOS.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 8, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: k.line,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text('ปลดล็อก Baigorpor Pass', style: t.titleLarge),
+                              if (Brand.betaUnlockAll) const StatusPill('Beta: เปิดฟรีทุกฟีเจอร์', tone: Tone.pass),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'ปิดหน้าต่าง',
+                          onPressed: () => Navigator.pop(ctx),
+                          icon: const Icon(Icons.close_rounded, size: 22),
+                          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      'จ่ายครั้งเดียวตามระยะเวลา • ไม่ตัดเงินซ้ำอัตโนมัติ • ใช้ได้สูงสุด ${Brand.maxDevicesPerPass} เครื่อง',
+                      style: t.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                'จ่ายครั้งเดียวตามระยะเวลา • ไม่ตัดเงินซ้ำอัตโนมัติ • ใช้ได้สูงสุด ${Brand.maxDevicesPerPass} เครื่อง',
-                style: t.bodySmall,
-              ),
-              const SizedBox(height: 10),
+              Divider(height: 1, color: k.line),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(20, 12, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
 
               // Contextual Behavioral Banner (Zeigarnik / Urgency / Curiosity)
               Container(
@@ -683,10 +719,13 @@ Future<void> showPaywallSheet(
                 style: t.bodySmall,
                 textAlign: TextAlign.center,
               ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
-        ),
-      );
+        );
       },
     ),
   ).whenComplete(() {
@@ -711,31 +750,58 @@ Future<void> showGuaranteeClaimSheet(BuildContext context, AppState state) {
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setModalState) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 14, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(child: Container(width: 38, height: 5, decoration: BoxDecoration(color: k.sunken, borderRadius: BorderRadius.circular(99)))),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+      builder: (ctx, setModalState) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.88),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 8, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('สิทธิ์รับประกันสอบไม่ผ่านขยายฟรี 1 ปี', style: t.titleLarge),
-                  StatusPill(
-                    g.hasUsedExtension
-                        ? 'ใช้สิทธิ์แล้ว'
-                        : g.isQualified
-                            ? 'เข้าเกณฑ์ยื่นขอ'
-                            : 'กำลังสะสมเกณฑ์',
-                    tone: g.isQualified ? Tone.pass : Tone.neutral,
+                  Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: k.line, borderRadius: BorderRadius.circular(99)))),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text('สิทธิ์รับประกันสอบไม่ผ่านขยายฟรี 1 ปี', style: t.titleLarge),
+                            StatusPill(
+                              g.hasUsedExtension
+                                  ? 'ใช้สิทธิ์แล้ว'
+                                  : g.isQualified
+                                      ? 'เข้าเกณฑ์ยื่นขอ'
+                                      : 'กำลังสะสมเกณฑ์',
+                              tone: g.isQualified ? Tone.pass : Tone.neutral,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'ปิดหน้าต่าง',
+                        onPressed: () => Navigator.pop(ctx),
+                        icon: const Icon(Icons.close_rounded, size: 22),
+                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+            ),
+            Divider(height: 1, color: k.line),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(20, 12, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
               PrepCard(
                 color: k.ground,
                 padding: const EdgeInsets.all(12),
@@ -826,8 +892,11 @@ Future<void> showGuaranteeClaimSheet(BuildContext context, AppState state) {
                   child: const Text('ปิด'),
                 ),
               ],
-            ],
-          ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     ),
@@ -921,19 +990,42 @@ Future<void> showInsightsSheet(BuildContext context, AppState state) {
     backgroundColor: k.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-    builder: (ctx) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(child: Container(width: 38, height: 5, decoration: BoxDecoration(color: k.sunken, borderRadius: BorderRadius.circular(99)))),
-            const SizedBox(height: 14),
-            Text('วิเคราะห์จุดพลาด & Pacing', style: t.titleLarge),
-            const SizedBox(height: 4),
-            Text('สรุปพฤติกรรมการทำข้อสอบเพื่อปิดจุดบอดก่อนเข้าสนามจริง', style: t.bodySmall),
-            const SizedBox(height: 14),
+    builder: (ctx) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.88),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 8, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: k.line, borderRadius: BorderRadius.circular(99)))),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: Text('วิเคราะห์จุดพลาด & Pacing', style: t.titleLarge)),
+                    IconButton(
+                      tooltip: 'ปิดหน้าต่าง',
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.close_rounded, size: 22),
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    ),
+                  ],
+                ),
+                Text('สรุปพฤติกรรมการทำข้อสอบเพื่อปิดจุดบอดก่อนเข้าสนามจริง', style: t.bodySmall),
+              ],
+            ),
+          ),
+          Divider(height: 1, color: k.line),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             PrepCard(
               color: k.ground,
               padding: const EdgeInsets.all(14),
@@ -1163,8 +1255,11 @@ Future<void> showInsightsSheet(BuildContext context, AppState state) {
               onPressed: () => Navigator.pop(ctx),
               child: const Text('ปิด'),
             ),
-          ],
-        ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );
