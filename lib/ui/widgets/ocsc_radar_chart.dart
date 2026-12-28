@@ -50,54 +50,59 @@ class OcscRadarChart extends StatelessWidget {
       'แม่นความ\nมั่นใจ',
     ];
 
-    return SizedBox(
-      height: 230,
-      child: RadarChart(
-        RadarChartData(
-          radarShape: RadarShape.polygon,
-          dataSets: [
-            // 60% Passing Threshold polygon
-            RadarDataSet(
-              dataEntries: List.generate(5, (_) => const RadarEntry(value: 60)),
-              fillColor: k.pass.withValues(alpha: 0.07),
-              borderColor: k.pass.withValues(alpha: 0.45),
-              entryRadius: 0,
-              borderWidth: 1.5,
+    return Padding(
+      // Reserve explicit vertical headroom so fl_chart's outer axis titles
+      // never paint above the widget bounds or overlap adjacent text.
+      padding: const EdgeInsets.fromLTRB(8, 36, 8, 32),
+      child: SizedBox(
+        height: 224,
+        child: RadarChart(
+          RadarChartData(
+            radarShape: RadarShape.polygon,
+            dataSets: [
+              // 60% Passing Threshold polygon
+              RadarDataSet(
+                dataEntries: List.generate(5, (_) => const RadarEntry(value: 60)),
+                fillColor: k.pass.withValues(alpha: 0.07),
+                borderColor: k.pass.withValues(alpha: 0.45),
+                entryRadius: 0,
+                borderWidth: 1.5,
+              ),
+              // Learner polygon
+              RadarDataSet(
+                dataEntries: [for (final v in values) RadarEntry(value: v)],
+                fillColor: plotColor.withValues(alpha: 0.25),
+                borderColor: plotColor,
+                entryRadius: 3.5,
+                borderWidth: 2.5,
+              ),
+              // 100% scale reference ceiling
+              RadarDataSet(
+                dataEntries: List.generate(5, (_) => const RadarEntry(value: 100)),
+                fillColor: Colors.transparent,
+                borderColor: gridColor,
+                entryRadius: 0,
+                borderWidth: 1,
+              ),
+            ],
+            radarBackgroundColor: Colors.transparent,
+            borderData: FlBorderData(show: false),
+            radarBorderData: const BorderSide(color: Colors.transparent),
+            titlePositionPercentageOffset: 0.16,
+            getTitle: (index, angle) => RadarChartTitle(
+              text: '${titles[index]}\n${values[index].round()}%',
+              angle: 0,
             ),
-            // Learner polygon
-            RadarDataSet(
-              dataEntries: [for (final v in values) RadarEntry(value: v)],
-              fillColor: plotColor.withValues(alpha: 0.25),
-              borderColor: plotColor,
-              entryRadius: 3.5,
-              borderWidth: 2.5,
+            tickCount: 4,
+            ticksTextStyle: const TextStyle(color: Colors.transparent),
+            gridBorderData: BorderSide(color: gridColor, width: 1),
+            titleTextStyle: TextStyle(
+              fontFamily: k.fontSans,
+              color: textColor,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
             ),
-            // 100% scale reference ceiling
-            RadarDataSet(
-              dataEntries: List.generate(5, (_) => const RadarEntry(value: 100)),
-              fillColor: Colors.transparent,
-              borderColor: gridColor,
-              entryRadius: 0,
-              borderWidth: 1,
-            ),
-          ],
-          radarBackgroundColor: Colors.transparent,
-          borderData: FlBorderData(show: false),
-          radarBorderData: const BorderSide(color: Colors.transparent),
-          titlePositionPercentageOffset: 0.22,
-          getTitle: (index, angle) => RadarChartTitle(
-            text: '${titles[index]}\n${values[index].round()}%',
-            angle: 0,
-          ),
-          tickCount: 4,
-          ticksTextStyle: const TextStyle(color: Colors.transparent),
-          gridBorderData: BorderSide(color: gridColor, width: 1),
-          titleTextStyle: TextStyle(
-            fontFamily: k.fontSans,
-            color: textColor,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            height: 1.25,
           ),
         ),
       ),

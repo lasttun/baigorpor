@@ -1503,13 +1503,13 @@ class _PracticeTabState extends State<PracticeTab> {
                   textAlign: TextAlign.center,
                 ),
               ],
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               OcscRadarChart(
                 state: s,
                 overrideByCat: shareByCat,
                 overrideAccuracy: res.ratio,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               for (final cat in Brand.categoryOrder)
                 if (res.byCategory.containsKey(cat)) ...[
                   Builder(builder: (_) {
@@ -1542,31 +1542,47 @@ class _PracticeTabState extends State<PracticeTab> {
                   byCat: shareByCat,
                 ),
                 icon: const Icon(Icons.ios_share_rounded, size: 18),
-                label: const Text('แชร์ผลสอบ 9:16'),
+                label: const Text('แชร์ผลสอบ 9:16', maxLines: 1, softWrap: false),
               ),
               const SizedBox(height: 12),
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => s.setPracticeSubTab(3),
-                      child: const Text('เปิดคลังข้อผิด'),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => s.setPracticeSubTab(3),
+                          child: const Text(
+                            'เปิดคลังข้อผิด',
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            if (!s.startMockExam(count: res.total >= 100 ? 100 : 30)) {
+                              showPaywallSheet(context, state: s);
+                            }
+                          },
+                          child: const Text(
+                            'สอบใหม่อีกชุด',
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        if (!s.startMockExam(count: res.total >= 100 ? 100 : 30)) {
-                          showPaywallSheet(context, state: s);
-                        }
-                      },
-                      child: const Text('สอบใหม่อีกชุด'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton(onPressed: () => s.setTab(0), child: const Text('หน้าวันนี้')),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: () => s.setTab(0),
+                    child: const Text('กลับหน้าวันนี้ →', maxLines: 1, softWrap: false),
                   ),
                 ],
               ),

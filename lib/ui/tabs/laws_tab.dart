@@ -233,66 +233,71 @@ class _LawsTabState extends State<LawsTab> {
 
             // Bottom Action Bar
             Container(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
               decoration: BoxDecoration(
                 color: k.surface,
                 border: Border(top: BorderSide(color: k.line)),
               ),
-              child: Row(
-                children: [
-                  OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('ปิด'),
-                  ),
-                  const SizedBox(width: 6),
-                  IconButton(
-                    tooltip: 'เปิดอ่านบทเต็มในตำรา (Webbook)',
-                    onPressed: () {
-                      final link = WebbookLinks.forEncyclopedia(
-                        entry.id,
-                        clusterId: entry.clusterId,
-                        categoryId: entry.category == EncyclopediaCategory.strategy ? null : entry.category.id,
-                      );
-                      WebbookLinks.open(link.url);
-                    },
-                    icon: Icon(Icons.menu_book_rounded, color: k.action),
-                  ),
-                  IconButton(
-                    tooltip: 'แจ้งเนื้อหา/กฎหมายอัปเดต',
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      showErrorReportSheet(
-                        context,
-                        s,
-                        initialCategory: ErrorReportCategory.lawOutdated,
-                        itemId: entry.id,
-                        itemLabel: entry.title,
-                        screenContext: 'laws_encyclopedia',
-                      );
-                    },
-                    icon: Icon(Icons.report_problem_outlined, color: k.inkMuted),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        final started = entry.clusterId != null
-                            ? s.startDrill(category: entry.category.id, cluster: entry.clusterId)
-                            : entry.category != EncyclopediaCategory.strategy
-                                ? s.startDrill(category: entry.category.id)
-                                : s.startConfiguredDrill();
-                        if (!started) showPaywallSheet(context, state: s);
-                      },
-                      icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                      label: Text(
-                        entry.clusterId != null
-                            ? 'ฝึกเรื่องนี้ทันที (${s.drillCountLimit} ข้อ) →'
-                            : 'ลุยฝึกข้อสอบ (${s.drillCountLimit} ข้อ) →',
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'เปิดอ่านบทเต็มในตำรา (Webbook)',
+                        onPressed: () {
+                          final link = WebbookLinks.forEncyclopedia(
+                            entry.id,
+                            clusterId: entry.clusterId,
+                            categoryId: entry.category == EncyclopediaCategory.strategy ? null : entry.category.id,
+                          );
+                          WebbookLinks.open(link.url);
+                        },
+                        icon: Icon(Icons.menu_book_rounded, color: k.action),
+                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                       ),
-                    ),
+                      IconButton(
+                        tooltip: 'แจ้งเนื้อหา/กฎหมายอัปเดต',
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          showErrorReportSheet(
+                            context,
+                            s,
+                            initialCategory: ErrorReportCategory.lawOutdated,
+                            itemId: entry.id,
+                            itemLabel: entry.title,
+                            screenContext: 'laws_encyclopedia',
+                          );
+                        },
+                        icon: Icon(Icons.report_problem_outlined, color: k.inkMuted),
+                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            final started = entry.clusterId != null
+                                ? s.startDrill(category: entry.category.id, cluster: entry.clusterId)
+                                : entry.category != EncyclopediaCategory.strategy
+                                    ? s.startDrill(category: entry.category.id)
+                                    : s.startConfiguredDrill();
+                            if (!started) showPaywallSheet(context, state: s);
+                          },
+                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                          label: Text(
+                            entry.clusterId != null
+                                ? 'ฝึกเรื่องนี้ (${s.drillCountLimit} ข้อ) →'
+                                : 'ลุยฝึกข้อสอบ (${s.drillCountLimit} ข้อ) →',
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ],
