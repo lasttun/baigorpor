@@ -171,7 +171,7 @@ class AppState extends ChangeNotifier {
   Map<String, int> get errorTagCounts => Map.unmodifiable(_errorTagCounts);
   FunnelTelemetry get telemetry => _telemetry;
   ExamPassEntitlement get entitlement => _entitlement;
-  bool get hasExamPass => (allowBetaUnlock && Brand.betaUnlockAll) || _entitlement.isUnlockedAt();
+  bool get hasExamPass => _isAdmin || (allowBetaUnlock && Brand.betaUnlockAll) || _entitlement.isUnlockedAt();
   bool get isFocusQuizActive =>
       currentTab == 1 && practiceSubTab == 1 && activeSession != null && !activeSession!.finished;
   int get bestDrillStreak => _bestDrillStreak;
