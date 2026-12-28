@@ -385,6 +385,56 @@ class TodayTab extends StatelessWidget {
       ),
     );
 
+    // 5b. Quiet Free-Plan Status Strip (non-hardsell Pass discovery)
+    final freeRemaining = state.remainingFreeDrillCount();
+    final passStatusCard = state.hasExamPass
+        ? null
+        : PrepCard(
+            color: k.surface,
+            borderColor: k.line,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            onTap: () => showPaywallSheet(context, state: state),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: k.stampTint,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.workspace_premium_outlined, color: k.stamp, size: 19),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'สิทธิ์ทดลองฟรี • เหลือวันนี้ $freeRemaining/${Brand.freeDailyDrillLimit} ข้อ',
+                        style: t.labelLarge?.copyWith(color: k.ink),
+                      ),
+                      Text(
+                        'ปลดล็อกไม่จำกัดและ Full e-Exam 100 ข้อได้เมื่อพร้อม',
+                        style: t.bodySmall?.copyWith(color: k.inkMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: () => showPaywallSheet(context, state: state),
+                  style: TextButton.styleFrom(
+                    foregroundColor: k.stamp,
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  ),
+                  child: const Text('ดูสิทธิ์ →', style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+          );
+
     // 4. Daily Review Queue Card
     final queueSection = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -527,10 +577,18 @@ class TodayTab extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               webbookCard,
+              if (passStatusCard != null) ...[
+                const SizedBox(height: 12),
+                passStatusCard,
+              ],
             ] else ...[
               missionHeroCard,
               const SizedBox(height: 14),
               webbookCard,
+              if (passStatusCard != null) ...[
+                const SizedBox(height: 12),
+                passStatusCard,
+              ],
               const SizedBox(height: 18),
               queueSection,
             ],
