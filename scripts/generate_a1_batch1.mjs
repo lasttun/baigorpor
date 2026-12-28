@@ -1223,8 +1223,8 @@ function main() {
     ids.add(it.id);
   }
 
-  fs.writeFileSync(BANK_PATH, JSON.stringify(bank, null, 2) + '\n', 'utf8');
-  fs.writeFileSync(EXHIBITS_PATH, JSON.stringify(exhibitsDoc, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(BANK_PATH, JSON.stringify(bank), 'utf8');
+  fs.writeFileSync(EXHIBITS_PATH, JSON.stringify(exhibitsDoc), 'utf8');
 
   const clusterTotals = {};
   for (const it of bank.items) {

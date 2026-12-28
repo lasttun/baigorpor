@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:flutter/services.dart' show AssetBundle;
 
 import 'models.dart';
+
+Map<String, dynamic> _decodeJsonMap(String raw) => jsonDecode(raw) as Map<String, dynamic>;
 
 /// Everything an exam app knows about its exam: items, blocks, exhibits,
 /// taxonomy, statutory references and tracked law changes.
@@ -75,7 +78,13 @@ class ContentBundle {
   static Future<ContentBundle> load(AssetBundle assets, {String base = 'assets/content'}) async {
     Future<Map<String, dynamic>> read(String name) async {
       try {
-        return jsonDecode(await assets.loadString('$base/$name')) as Map<String, dynamic>;
+        final raw = await assets.loadString('$base/$name');
+        // Offload multi-MB JSON decoding to a background isolate on native platforms
+        // to keep the UI thread smooth during app boot.
+        if (!kIsWeb && raw.length > 250000) {
+          return await compute(_decodeJsonMap, raw);
+        }
+        return jsonDecode(raw) as Map<String, dynamic>;
       } catch (_) {
         return <String, dynamic>{};
       }

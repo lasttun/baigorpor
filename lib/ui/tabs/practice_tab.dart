@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -747,54 +748,78 @@ class _PracticeTabState extends State<PracticeTab> {
                 ),
               ],
               const SizedBox(height: 14),
-              if (s.isDailyDrillQuotaExceeded()) ...[
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  margin: const EdgeInsets.only(bottom: 10),
-                  decoration: BoxDecoration(
-                    color: k.stampTint,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: k.stamp.withValues(alpha: 0.35)),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.auto_graph_rounded, size: 17, color: k.stamp),
-                      const SizedBox(width: 8),
-                      Expanded(
+              Builder(builder: (_) {
+                final remFree = s.remainingFreeDrillCount();
+                final quotaExceeded = s.isDailyDrillQuotaExceeded();
+                final isClamped = !s.hasExamPass && !quotaExceeded && remFree < s.drillCountLimit;
+                final launchCount = s.hasExamPass ? s.drillCountLimit : math.min(s.drillCountLimit, remFree);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (quotaExceeded)
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: k.stampTint,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: k.stamp.withValues(alpha: 0.35)),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.auto_graph_rounded, size: 17, color: k.stamp),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'วันนี้เก็บไปแล้ว ${Brand.freeDailyDrillLimit} ข้อ (${s.attempts.length}/${Brand.guaranteeMinAttempts} ข้อสู่ประกันสอบผ่าน) — ปลดล็อกเพื่อฝึกต่อทันทีไม่สะดุด',
+                                style: t.bodySmall?.copyWith(color: k.ink, height: 1.4),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (isClamped)
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: k.actionTint,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: k.action.withValues(alpha: 0.25)),
+                        ),
                         child: Text(
-                          'วันนี้เก็บไปแล้ว ${Brand.freeDailyDrillLimit} ข้อ (${s.attempts.length}/${Brand.guaranteeMinAttempts} ข้อสู่ประกันสอบผ่าน) — ปลดล็อกเพื่อฝึกต่อทันทีไม่สะดุด',
+                          'วันนี้เหลือโควต้าฝึกฟรี $remFree ข้อ (จาก ${Brand.freeDailyDrillLimit} ข้อ/วัน) — ระบบปรับรอบนี้เป็น $launchCount ข้อให้อัตโนมัติ',
                           style: t.bodySmall?.copyWith(color: k.ink, height: 1.4),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ],
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
-                ),
-                onPressed: () {
-                  if (!s.startConfiguredDrill()) {
-                    showPaywallSheet(
-                      context,
-                      state: s,
-                      triggerReason: PaywallTriggerReason.dailyQuota,
-                    );
-                  }
-                },
-                icon: Icon(s.isDailyDrillQuotaExceeded() ? Icons.lock_rounded : Icons.bolt_rounded, size: 19),
-                label: Text(
-                  s.isDailyDrillQuotaExceeded()
-                      ? 'ครบโควต้าฝึกฟรีวันนี้ (${Brand.freeDailyDrillLimit} ข้อ) • ปลดล็อก →'
-                      : s.drillCluster != null
-                          ? 'เริ่มฝึก: ${s.content.taxonomy.clusters[s.drillCluster]?.label ?? s.drillCluster} (${s.drillCountLimit} ข้อ) →'
-                          : s.drillCategory != null
-                              ? 'เริ่มฝึก: ${s.content.taxonomy.categories[s.drillCategory] ?? s.drillCategory} (${s.drillCountLimit} ข้อ) →'
-                              : 'เริ่มตะลุยคละ 3 หมวด (${s.drillCountLimit} ข้อ) →',
-                ),
-              ),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
+                      ),
+                      onPressed: () {
+                        if (!s.startConfiguredDrill()) {
+                          showPaywallSheet(
+                            context,
+                            state: s,
+                            triggerReason: PaywallTriggerReason.dailyQuota,
+                          );
+                        }
+                      },
+                      icon: Icon(quotaExceeded ? Icons.lock_rounded : Icons.bolt_rounded, size: 19),
+                      label: Text(
+                        quotaExceeded
+                            ? 'ครบโควต้าฝึกฟรีวันนี้ (${Brand.freeDailyDrillLimit} ข้อ) • ปลดล็อก →'
+                            : s.drillCluster != null
+                                ? 'เริ่มฝึก: ${s.content.taxonomy.clusters[s.drillCluster]?.label ?? s.drillCluster} ($launchCount ข้อ) →'
+                                : s.drillCategory != null
+                                    ? 'เริ่มฝึก: ${s.content.taxonomy.categories[s.drillCategory] ?? s.drillCategory} ($launchCount ข้อ) →'
+                                    : 'เริ่มตะลุยคละ 3 หมวด ($launchCount ข้อ) →',
+                      ),
+                    ),
+                  ],
+                );
+              }),
             ],
           ),
         ),

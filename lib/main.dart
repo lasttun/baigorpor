@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -18,21 +20,33 @@ import 'ui/widgets/force_update_guard.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Load local design tokens & question bank in parallel with Firebase init
+  // so startup avoids waiting sequentially across independent I/O operations.
+  final tokensFuture = rootBundle.loadString(Brand.tokensAsset);
+  final bundleFuture = ContentBundle.load(rootBundle);
+  final firebaseFuture = Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  final results = await Future.wait<Object>([tokensFuture, bundleFuture, firebaseFuture]);
+  final tokensJson = results[0] as String;
+  final bundle = results[1] as ContentBundle;
+
   if (Brand.useFirebaseEmulators) {
     await FirebaseAuth.instance.useAuthEmulator('127.0.0.1', 9099);
     FirebaseFirestore.instance.useFirestoreEmulator('127.0.0.1', 8080);
     FirebaseFunctions.instanceFor(region: 'asia-southeast1')
         .useFunctionsEmulator('127.0.0.1', 5001);
   } else if (kIsWeb && Brand.recaptchaSiteKey.isNotEmpty) {
-    await FirebaseAppCheck.instance.activate(
-      providerWeb: ReCaptchaV3Provider(Brand.recaptchaSiteKey),
+    unawaited(
+      FirebaseAppCheck.instance
+          .activate(providerWeb: ReCaptchaV3Provider(Brand.recaptchaSiteKey))
+          .catchError((Object _) {}),
     );
   } else if (!kIsWeb) {
-    await FirebaseAppCheck.instance.activate();
+    unawaited(
+      FirebaseAppCheck.instance.activate().catchError((Object _) {}),
+    );
   }
-  final tokensJson = await rootBundle.loadString(Brand.tokensAsset);
-  final bundle = await ContentBundle.load(rootBundle);
+
   final state = await AppState.load(bundle, CloudProgressStore());
   if (kIsWeb && Uri.base.queryParameters['payment'] == 'success' && state.isSignedIn) {
     await state.refreshEntitlement();
