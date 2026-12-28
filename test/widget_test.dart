@@ -107,9 +107,9 @@ void main() {
     expect(find.text('ตรวจคำตอบ'), findsNothing);
 
     // Toggle Hint in Drill mode
-    await tester.ensureVisible(find.text('💡 คำใบ้'));
+    await tester.ensureVisible(find.text('คำใบ้'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('💡 คำใบ้'));
+    await tester.tap(find.text('คำใบ้'));
     await tester.pumpAndSettle();
     expect(find.text('ซ่อนคำใบ้'), findsOneWidget);
 
@@ -907,6 +907,53 @@ void main() {
 
     await tester.tap(find.byTooltip('ปิด'));
     await tester.pumpAndSettle();
+  });
+  testWidgets('TodayTab shows prominent Webbook card and focus quiz respects iPhone Dynamic Island SafeArea', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.padding = const FakeViewPadding(top: 59, bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(top: 59, bottom: 34);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+
+    final state = AppState(
+      content: bundle,
+      store: MemoryProgressStore(),
+      attempts: const [],
+      cards: const {},
+      results: const [],
+      hasEnteredApp: true,
+    );
+    await tester.pumpWidget(BaigorporApp(state: state, tokensJson: tokensJson));
+    await tester.pumpAndSettle();
+
+    // Verify prominent Webbook entry card on TodayTab
+    await tester.scrollUntilVisible(
+      find.text('ตำราดิจิทัล Webbook'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('ตำราดิจิทัล Webbook'), findsOneWidget);
+    expect(find.text('เปิดอ่าน →'), findsOneWidget);
+
+    // Start a drill session (focusMode hides shell header & bottom nav)
+    expect(state.startDrill(category: 'A1', count: 5), isTrue);
+    await tester.pumpAndSettle();
+
+    final closeBtn = find.byTooltip('ออกจากโหมดทำข้อสอบ');
+    expect(closeBtn, findsOneWidget);
+    final closeRect = tester.getRect(closeBtn);
+    // Must render strictly below the simulated 59pt iPhone Dynamic Island / status bar.
+    expect(closeRect.top, greaterThanOrEqualTo(59.0));
+    expect(closeRect.height, greaterThanOrEqualTo(44.0));
+    // Verify single lightbulb label without duplicate emoji
+    expect(find.text('คำใบ้'), findsOneWidget);
+    expect(find.text('💡 คำใบ้'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }
 

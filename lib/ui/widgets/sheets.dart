@@ -18,6 +18,7 @@ Future<void> showOnboardingSheet(BuildContext context, AppState state) {
 
   return showModalBottomSheet(
     context: context,
+    useSafeArea: true,
     backgroundColor: k.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -125,6 +126,7 @@ Future<void> showLawReaderSheet(BuildContext context, RefSection section, {Strin
   final k = PrepTokens.of(context);
   return showModalBottomSheet(
     context: context,
+    useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: k.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -245,6 +247,7 @@ Future<void> showPaywallSheet(
 
   return showModalBottomSheet(
     context: context,
+    useSafeArea: true,
     backgroundColor: k.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -703,6 +706,7 @@ Future<void> showGuaranteeClaimSheet(BuildContext context, AppState state) {
 
   return showModalBottomSheet<void>(
     context: context,
+    useSafeArea: true,
     backgroundColor: k.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -834,6 +838,7 @@ Future<void> showQuestionGridSheet(BuildContext context, ExamSession session) {
   final k = PrepTokens.of(context);
   return showModalBottomSheet(
     context: context,
+    useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: k.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -912,6 +917,7 @@ Future<void> showInsightsSheet(BuildContext context, AppState state) {
 
   return showModalBottomSheet(
     context: context,
+    useSafeArea: true,
     backgroundColor: k.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

@@ -71,6 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       backgroundColor: k.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

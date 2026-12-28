@@ -4,6 +4,7 @@ import 'package:prepkit/prepkit.dart';
 import '../../brand.dart';
 import '../../state/app_state.dart';
 import '../../state/ocsc_archetypes.dart';
+import '../../state/webbook_links.dart';
 import '../widgets/flashcard_popup.dart';
 import '../widgets/install_pwa_guide.dart';
 import '../widgets/mascot_evolution_dialog.dart';
@@ -331,6 +332,59 @@ class TodayTab extends StatelessWidget {
       ),
     );
 
+    // 5. Prominent Digital Textbook (Webbook) Banner Card
+    final webbookCard = PrepCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      borderColor: k.action.withValues(alpha: 0.35),
+      accentColor: k.action,
+      onTap: () => WebbookLinks.open(WebbookLinks.baseUrl),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: k.actionTint,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: k.action.withValues(alpha: 0.2)),
+            ),
+            child: Icon(Icons.menu_book_rounded, color: k.action, size: 24),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('ตำราดิจิทัล Webbook', style: t.titleSmall?.copyWith(color: k.action)),
+                    const StatusPill('3 เล่ม • 21 บท', tone: Tone.stamp),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'อ่านฟรี 5 บทหลัก • สรุปกฎหมาย 6 ฉบับ & สูตรคิดวิเคราะห์',
+                  style: t.bodySmall?.copyWith(color: k.inkMuted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          FilledButton(
+            onPressed: () => WebbookLinks.open(WebbookLinks.baseUrl),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              minimumSize: const Size(0, 40),
+            ),
+            child: const Text('เปิดอ่าน →'),
+          ),
+        ],
+      ),
+    );
+
     // 4. Daily Review Queue Card
     final queueSection = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -462,7 +516,7 @@ class TodayTab extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            if (twoCol)
+            if (twoCol) ...[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -470,9 +524,13 @@ class TodayTab extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(flex: 5, child: queueSection),
                 ],
-              )
-            else ...[
+              ),
+              const SizedBox(height: 14),
+              webbookCard,
+            ] else ...[
               missionHeroCard,
+              const SizedBox(height: 14),
+              webbookCard,
               const SizedBox(height: 18),
               queueSection,
             ],

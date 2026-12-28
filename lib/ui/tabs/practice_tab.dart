@@ -229,6 +229,7 @@ class _PracticeTabState extends State<PracticeTab> {
 
     await showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       backgroundColor: k.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -381,10 +382,13 @@ class _PracticeTabState extends State<PracticeTab> {
     final t = Theme.of(context).textTheme;
     return showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       backgroundColor: k.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -414,6 +418,7 @@ class _PracticeTabState extends State<PracticeTab> {
               child: const Text('เข้าใจแล้ว'),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -1042,24 +1047,28 @@ class _PracticeTabState extends State<PracticeTab> {
                     isDrill: isDrill,
                     isDiagnostic: isDiagnostic,
                   ),
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.close_rounded, size: 22),
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 ),
                 if (!isDrill)
                   OutlinedButton.icon(
                     onPressed: () => showQuestionGridSheet(context, session),
-                    icon: const Icon(Icons.grid_view_rounded, size: 16),
-                    label: Text('${qIndex + 1}/${session.items.length}', style: TextStyle(fontFamily: k.fontMono)),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: const Icon(Icons.grid_view_rounded, size: 15),
+                    label: Text('${qIndex + 1}/${session.items.length}', style: TextStyle(fontFamily: k.fontMono, fontSize: 12.5)),
                   )
                 else
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
                       '${qIndex + 1}/${session.items.length}',
                       style: t.labelLarge?.copyWith(fontFamily: k.fontMono, color: k.inkMuted),
                     ),
                   ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 Expanded(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(99),
@@ -1071,15 +1080,19 @@ class _PracticeTabState extends State<PracticeTab> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 if (isDrill) ...[
                   StreakBadge(streak: _drillStreak),
                   if (!isDiagnostic && session.answeredCount > 0) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 2),
                     TextButton(
                       onPressed: () => _confirmFinishDrillEarly(context, s, session),
-                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                      child: const Text('สรุปผล'),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        minimumSize: const Size(0, 36),
+                      ),
+                      child: const Text('สรุปผล', style: TextStyle(fontSize: 12.5)),
                     ),
                   ],
                 ] else if (session.timeLimit != null) ...[
@@ -1096,7 +1109,6 @@ class _PracticeTabState extends State<PracticeTab> {
                       );
                     },
                   ),
-                  const SizedBox(width: 4),
                 ],
                 IconButton(
                   tooltip: 'แจ้งข้อสอบผิด/ปัญหา',
@@ -1107,18 +1119,27 @@ class _PracticeTabState extends State<PracticeTab> {
                     itemLabel: 'ข้อที่ ${qIndex + 1} (${item.category})',
                     screenContext: isDrill ? 'drill_runner' : 'exam_runner',
                   ),
-                  icon: Icon(Icons.report_problem_outlined, size: 20, color: k.inkMuted),
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(minWidth: 36, minHeight: 40),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(Icons.report_problem_outlined, size: 19, color: k.inkMuted),
                 ),
                 IconButton(
                   tooltip: 'กระดาษทด',
                   onPressed: () => setState(() => _showScratch = !_showScratch),
-                  icon: Icon(Icons.draw_rounded, size: 20, color: _showScratch ? k.action : k.inkMuted),
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(minWidth: 36, minHeight: 40),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(Icons.draw_rounded, size: 19, color: _showScratch ? k.action : k.inkMuted),
                 ),
                 if (!isDrill)
                   IconButton(
                     tooltip: 'ปักธง',
                     onPressed: session.toggleFlag,
-                    icon: Icon(isFlagged ? Icons.flag_rounded : Icons.flag_outlined, size: 20, color: isFlagged ? k.flag : k.inkMuted),
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(minWidth: 36, minHeight: 40),
+                    padding: EdgeInsets.zero,
+                    icon: Icon(isFlagged ? Icons.flag_rounded : Icons.flag_outlined, size: 19, color: isFlagged ? k.flag : k.inkMuted),
                   ),
               ],
             ),
@@ -1181,7 +1202,7 @@ class _PracticeTabState extends State<PracticeTab> {
                               showHint ? _hintIndices.remove(qIndex) : _hintIndices.add(qIndex);
                             }),
                             icon: const Icon(Icons.lightbulb_outline_rounded, size: 16),
-                            label: Text(showHint ? 'ซ่อนคำใบ้' : '💡 คำใบ้'),
+                            label: Text(showHint ? 'ซ่อนคำใบ้' : 'คำใบ้'),
                           ),
                         ],
                       ),

@@ -18,6 +18,7 @@ Future<void> showAccountSheet(BuildContext context, AppState state) {
 
   return showModalBottomSheet<void>(
     context: context,
+    useSafeArea: true,
     backgroundColor: k.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -157,6 +158,7 @@ Future<void> showDeleteAccountSheet(BuildContext context, AppState state) {
 
   return showModalBottomSheet<void>(
     context: context,
+    useSafeArea: true,
     backgroundColor: k.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

@@ -221,14 +221,18 @@ class _ShellScreenState extends State<ShellScreen> {
                   children: [
                     if (!focusMode)
                       Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: k.surface.withValues(alpha: 0.94),
-                        border: Border(bottom: BorderSide(color: k.line)),
-                      ),
+                      color: k.surface.withValues(alpha: 0.94),
                       child: SafeArea(
+                        top: true,
                         bottom: false,
-                        child: Row(
+                        left: !wide,
+                        right: true,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          decoration: BoxDecoration(
+                            border: Border(bottom: BorderSide(color: k.line)),
+                          ),
+                          child: Row(
                           children: [
                             if (!wide)
                               Row(
@@ -275,19 +279,30 @@ class _ShellScreenState extends State<ShellScreen> {
                           ],
                         ),
                       ),
+                      ),
                     ),
                     Expanded(
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 920),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 180),
-                            switchInCurve: Curves.easeOut,
-                            switchOutCurve: Curves.easeIn,
-                            child: KeyedSubtree(
-                              key: ValueKey(state.currentTab),
-                              child: body,
+                      child: SafeArea(
+                        // During focusMode (drill / diagnostic / mock exam), the shell
+                        // header and bottom nav are hidden, so this SafeArea protects
+                        // the quiz controls from iPhone Dynamic Island / Notch / Home
+                        // Indicator, Android edge-to-edge bars, and iOS PWA cutouts.
+                        top: focusMode,
+                        bottom: focusMode || wide,
+                        left: !wide || focusMode,
+                        right: true,
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 920),
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 180),
+                              switchInCurve: Curves.easeOut,
+                              switchOutCurve: Curves.easeIn,
+                              child: KeyedSubtree(
+                                key: ValueKey(state.currentTab),
+                                child: body,
+                              ),
                             ),
                           ),
                         ),
@@ -300,18 +315,25 @@ class _ShellScreenState extends State<ShellScreen> {
           ),
           if (state.pendingToasts.isNotEmpty && !focusMode)
             Positioned(
-              right: 16,
-              bottom: 16,
-              left: wide ? null : 16,
-              child: Align(
-                alignment: wide ? Alignment.bottomRight : Alignment.bottomCenter,
-                child: SteamAchievementToast(
-                  badge: state.pendingToasts.first,
-                  onTap: () {
-                    state.dismissToast();
-                    state.setTab(3);
-                  },
-                  onDismiss: state.dismissToast,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SafeArea(
+                top: false,
+                bottom: wide,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Align(
+                    alignment: wide ? Alignment.bottomRight : Alignment.bottomCenter,
+                    child: SteamAchievementToast(
+                      badge: state.pendingToasts.first,
+                      onTap: () {
+                        state.dismissToast();
+                        state.setTab(3);
+                      },
+                      onDismiss: state.dismissToast,
+                    ),
+                  ),
                 ),
               ),
             ),
