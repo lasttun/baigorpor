@@ -54,7 +54,7 @@ const PLAN_PRICING_THB_SATANG: Record<
   },
 };
 
-const ALLOWED_CHECKOUT_ORIGINS = [
+const ALLOWED_CHECKOUT_ORIGINS = new Set([
   "https://www.baigorpor.com",
   "https://baigorpor.com",
   "https://app.baigorpor.com",
@@ -62,17 +62,26 @@ const ALLOWED_CHECKOUT_ORIGINS = [
   "https://webbook.baigorpor.com",
   "https://baigorpor.web.app",
   "https://baigorpor.firebaseapp.com",
-  "http://localhost",
-  "http://127.0.0.1",
-];
+]);
 
 function sanitizeReturnUrl(raw: unknown, fallback: string): string {
   if (typeof raw !== "string" || !raw.trim()) return fallback;
-  const trimmed = raw.trim();
-  const allowed = ALLOWED_CHECKOUT_ORIGINS.some((prefix) =>
-    trimmed.startsWith(prefix),
-  );
-  return allowed ? trimmed : fallback;
+  try {
+    const parsed = new URL(raw.trim());
+    if (ALLOWED_CHECKOUT_ORIGINS.has(parsed.origin)) {
+      return parsed.toString();
+    }
+    // Allow local dev servers strictly on loopback hostnames.
+    if (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    ) {
+      return parsed.toString();
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 const GUARANTEE_MIN_ATTEMPTS = 400;
@@ -1350,8 +1359,15 @@ export const verifyAppleReceipt = onCall(
   },
   async (request) => {
     const uid = request.auth?.uid;
+    const signInProvider = request.auth?.token?.firebase?.sign_in_provider;
     if (!uid) {
       throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบก่อนยืนยันการสั่งซื้อ");
+    }
+    if (signInProvider === "anonymous") {
+      throw new HttpsError(
+        "failed-precondition",
+        "กรุณาเชื่อมบัญชี (อีเมล, Apple หรือ Google) ก่อนยืนยันการสั่งซื้อ เพื่อป้องกันสิทธิ์สูญหาย",
+      );
     }
 
     const serverVerificationData = String(request.data?.serverVerificationData ?? "").trim();
